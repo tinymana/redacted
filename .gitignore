@@ -1,0 +1,9 @@
+node_modules/
+cache/
+newsroom_data/
+work/
+__pycache__/
+.pytest_cache/
+.env
+*.blend
+*.blend1

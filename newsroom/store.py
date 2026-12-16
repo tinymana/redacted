@@ -1,0 +1,26 @@
+"""The document database: one SQLite file, so a backup is one copy."""
+import datetime, os, sqlite3
+HOME = os.environ.get('REDACTED_HOME', os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'newsroom_data'))
+SCHEMA = """
+CREATE TABLE IF NOT EXISTS docs(id TEXT PRIMARY KEY, collection TEXT NOT NULL, title TEXT, type TEXT, doc_date TEXT, source_name TEXT, source_url TEXT, filename TEXT, sha256 TEXT NOT NULL, text_sha TEXT, family TEXT, pages INT DEFAULT 0, bytes INT,
+  status TEXT NOT NULL DEFAULT 'queued', version INT DEFAULT 1, replaces TEXT, duplicate_of TEXT, attempts INT DEFAULT 0, error TEXT, added TEXT, reviewed_by TEXT, reviewed_at TEXT);
+CREATE INDEX IF NOT EXISTS docs_sha ON docs(sha256); CREATE INDEX IF NOT EXISTS docs_status ON docs(status);
+CREATE TABLE IF NOT EXISTS pages(doc TEXT NOT NULL REFERENCES docs(id), n INT NOT NULL, text TEXT, method TEXT, bars INT DEFAULT 0, hidden INT DEFAULT 0, codes TEXT, bates TEXT, photo INT DEFAULT 0, withheld INT DEFAULT 0, PRIMARY KEY(doc, n));
+CREATE VIRTUAL TABLE IF NOT EXISTS pages_fts USING fts5(text, content='pages', content_rowid='rowid', tokenize='porter unicode61');
+CREATE TRIGGER IF NOT EXISTS p_ai AFTER INSERT ON pages BEGIN INSERT INTO pages_fts(rowid, text) VALUES (new.rowid, new.text); END;
+CREATE TRIGGER IF NOT EXISTS p_ad AFTER DELETE ON pages BEGIN INSERT INTO pages_fts(pages_fts, rowid, text) VALUES ('delete', old.rowid, old.text); END;
+CREATE TABLE IF NOT EXISTS findings(doc TEXT, page INT, kind TEXT, detail TEXT);
+CREATE TABLE IF NOT EXISTS flags(doc TEXT, page INT, kind TEXT, note TEXT);
+CREATE TABLE IF NOT EXISTS claims(id INTEGER PRIMARY KEY, collection TEXT, text TEXT NOT NULL, class TEXT NOT NULL, sensitive INT DEFAULT 0, response TEXT, status TEXT DEFAULT 'draft', problems TEXT, reviewed_by TEXT, reviewed_at TEXT, added TEXT);
+CREATE TABLE IF NOT EXISTS claim_sources(claim INT REFERENCES claims(id), doc TEXT, page INT, passage TEXT);
+CREATE TABLE IF NOT EXISTS log(at TEXT, who TEXT, what TEXT, item TEXT, note TEXT);
+CREATE TABLE IF NOT EXISTS sources(url TEXT PRIMARY KEY, name TEXT, fingerprint TEXT, checked TEXT, changed TEXT, note TEXT);
+"""
+now = lambda: datetime.datetime.now(datetime.timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ')
+def connect(home=None):
+    home = home or HOME; os.makedirs(os.path.join(home, 'files'), exist_ok=True)
+    db = sqlite3.connect(os.path.join(home, 'newsroom.db'), timeout=30, check_same_thread=False); db.row_factory = sqlite3.Row
+    db.execute('PRAGMA journal_mode=WAL'); db.execute('PRAGMA foreign_keys=ON'); db.executescript(SCHEMA); return db
+def log(db, who, what, item='', note=''): db.execute('INSERT INTO log VALUES(?,?,?,?,?)', (now(), who, what, str(item), note))
+def backup(db, path):
+    with sqlite3.connect(path) as out: db.backup(out)

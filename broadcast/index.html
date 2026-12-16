@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>REDACTED: on air</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#0b0b0c">
+<link rel="stylesheet" href="broadcast.css">
+</head>
+<body>
+<main id="tv" aria-label="REDACTED broadcast">
+  <canvas id="c"></canvas>
+  <div id="vig"></div>
+  <div id="doc" hidden><canvas id="docc"></canvas><div id="docid"></div></div>
+  <div id="grain"></div>
+  <div id="gfx">
+    <div id="tag"></div>
+    <div id="l3"><b></b><span></span></div>
+    <div id="ev"><i></i><div><b></b><span></span><em></em></div></div>
+    <div id="cap" aria-live="off"></div>
+    <div id="strip"><b class="rd"><i>REDACTED</i></b><b id="air">ON AIR</b><span id="seg"></span><span id="pages"></span><span id="clock"></span></div>
+  </div>
+  <div id="full"></div>
+  <div id="load">Opening the filing cabinets</div>
+  <div id="ui"><button id="sound" type="button">Tap for sound</button><span><button id="cc" type="button" aria-pressed="true" title="Captions">CC</button><button id="fs" type="button">Full screen</button></span></div>
+</main>
+<audio id="audio" preload="auto" playsinline></audio>
+<script type="module" src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,84 @@
+{
+ "id": "SRC-TIME",
+ "demo": false,
+ "card": true,
+ "title": "The release so far",
+ "type": "Source card",
+ "source": "U.S. Justice Department; PBS NewsHour and AP; NBC News",
+ "url": "https://www.justice.gov/epstein/doj-disclosures",
+ "date": "2026-12-15",
+ "pages": [
+  {
+   "head": [
+    "SOURCE CARD",
+    "THE RELEASE SO FAR"
+   ],
+   "rows": [
+    {
+     "t": "Timeline",
+     "big": 1
+    },
+    {
+     "g": 0.5
+    },
+    {
+     "k": [
+      "NOV 19 2025",
+      "Signed into law"
+     ]
+    },
+    {
+     "g": 0.3
+    },
+    {
+     "k": [
+      "DEC 19 2025",
+      "First records posted"
+     ]
+    },
+    {
+     "g": 0.3
+    },
+    {
+     "k": [
+      "JAN 30 2026",
+      "3 million-plus pages"
+     ]
+    },
+    {
+     "g": 0.3
+    },
+    {
+     "k": [
+      "FEB 2 2026",
+      "Thousands of files pulled to"
+     ],
+     "id": "down",
+     "span": 2
+    },
+    {
+     "k": [
+      "",
+      "protect survivors"
+     ]
+    },
+    {
+     "g": 0.3
+    },
+    {
+     "k": [
+      "DEC 11 2026",
+      "Library last updated"
+     ]
+    },
+    {
+     "g": 1
+    },
+    {
+     "t": "Sources: justice.gov, PBS/AP, NBC News",
+     "small": 1
+    }
+   ]
+  }
+ ]
+}

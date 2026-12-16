@@ -1,0 +1,25 @@
+{
+ "id": "naughty",
+ "show": "THE NAUGHTY LIST",
+ "title": "Paperwork Only",
+ "kind": "demo",
+ "status": "approved",
+ "disclaimer": "Practice file. The county, the people and the records in this segment are fictional.",
+ "documents": ["DEMO-002", "DEMO-003", "DEMO-004"],
+ "lines": [
+  {"who": "W", "text": "It's time for the Naughty List.", "look": "cam", "act": "lean", "mood": "excited", "a": "BOARD-NAUGHTY:1"},
+  {"who": "V", "text": "For paperwork.", "look": "partner", "mood": "dry"},
+  {"who": "W", "text": "For paperwork. Nobody's name goes on this list. The paper knows what it did.", "look": "cam", "mood": "grave"},
+  {"who": "V", "text": "From the practice file. One black bar, with no reason given.", "look": "a", "act": "point_a", "a": "BOARD-NAUGHTY:1#bars", "full": "a"},
+  {"who": "W", "text": "One check, mailed to the wrong address.", "look": "a", "a": "BOARD-NAUGHTY:1#mail"},
+  {"who": "V", "text": "One column heading that caused a scene.", "look": "partner", "act": "turn", "mood": "dry"},
+  {"who": "W", "text": "It was misleading.", "look": "desk", "mood": "sheepish", "gap": 0.5},
+  {"who": "V", "text": "It said cartons.", "look": "desk", "act": "write", "mood": "dry", "gap": 0.5},
+  {"who": "W", "text": "And one stapler. Still at large.", "look": "cam", "cam": "push", "mood": "grave", "a": "BOARD-NAUGHTY:1#stapler", "gap": 0.5},
+  {"who": "V", "text": "When the real files come in, this board counts for real. Black bars with no explanation. Files that were pulled. Scans nobody can read.", "look": "cam", "mood": "firm"},
+  {"who": "W", "text": "And the page counter?", "look": "partner"},
+  {"who": "V", "text": "Goes up when we've read a page. Not before.", "look": "cam", "mood": "firm"},
+  {"who": "W", "text": "Could it go up a little before?", "look": "partner", "act": "lean", "mood": "sheepish", "gap": 0.5},
+  {"who": "V", "text": "No, Walter.", "look": "desk", "act": "write", "mood": "dry", "gap": 0.6}
+ ]
+}

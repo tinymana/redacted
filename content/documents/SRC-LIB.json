@@ -1,0 +1,63 @@
+{
+ "id": "SRC-LIB",
+ "demo": false,
+ "card": true,
+ "title": "The DOJ Epstein Library",
+ "type": "Source card",
+ "source": "U.S. Department of Justice",
+ "url": "https://www.justice.gov/epstein",
+ "date": "2026-12-11",
+ "pages": [
+  {
+   "head": [
+    "SOURCE CARD",
+    "U.S. DEPARTMENT OF JUSTICE"
+   ],
+   "rows": [
+    {
+     "t": "The Epstein Library",
+     "big": 1
+    },
+    {
+     "g": 0.4
+    },
+    {
+     "k": [
+      "WHERE",
+      "justice.gov/epstein"
+     ]
+    },
+    {
+     "k": [
+      "UPDATED",
+      "December 11, 2026"
+     ]
+    },
+    {
+     "k": [
+      "AGE",
+      "Visitors confirm they are 18"
+     ]
+    },
+    {
+     "g": 0.9
+    },
+    {
+     "t": "Seen a victim's information?",
+     "id": "report",
+     "span": 2
+    },
+    {
+     "t": "Report it: EFTA@usdoj.gov"
+    },
+    {
+     "g": 1.5
+    },
+    {
+     "t": "Summary by REDACTED.",
+     "small": 1
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,100 @@
+{
+ "id": "SRC-LAW",
+ "demo": false,
+ "card": true,
+ "title": "Epstein Files Transparency Act",
+ "type": "Source card",
+ "source": "Public Law 119-38",
+ "url": "https://www.congress.gov/119/plaws/publ38/PLAW-119publ38.htm",
+ "date": "2025-11-19",
+ "pages": [
+  {
+   "head": [
+    "SOURCE CARD",
+    "PUBLIC LAW 119-38"
+   ],
+   "rows": [
+    {
+     "t": "Epstein Files Transparency Act",
+     "big": 1
+    },
+    {
+     "g": 0.4
+    },
+    {
+     "k": [
+      "LAW ON",
+      "November 19, 2025"
+     ],
+     "id": "when",
+     "span": 2
+    },
+    {
+     "k": [
+      "DEADLINE",
+      "30 days"
+     ]
+    },
+    {
+     "g": 0.3
+    },
+    {
+     "k": [
+      "CAN'T HIDE",
+      "Embarrassment, reputational"
+     ],
+     "id": "no",
+     "span": 2
+    },
+    {
+     "k": [
+      "FOR",
+      "harm, political sensitivity"
+     ]
+    },
+    {
+     "g": 0.3
+    },
+    {
+     "k": [
+      "CAN",
+      "Victim identities"
+     ],
+     "id": "yes",
+     "span": 5
+    },
+    {
+     "k": [
+      "WITHHOLD",
+      "Child abuse material"
+     ]
+    },
+    {
+     "k": [
+      "",
+      "Images of death or injury"
+     ]
+    },
+    {
+     "k": [
+      "",
+      "Active federal cases"
+     ]
+    },
+    {
+     "k": [
+      "",
+      "Classified information"
+     ]
+    },
+    {
+     "g": 0.5
+    },
+    {
+     "t": "Summary by REDACTED. Full text: congress.gov",
+     "small": 1
+    }
+   ]
+  }
+ ]
+}

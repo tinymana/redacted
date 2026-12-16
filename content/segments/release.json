@@ -1,0 +1,21 @@
+{
+ "id": "release",
+ "show": "WHAT WE KNOW",
+ "title": "Where the Release Stands",
+ "kind": "report",
+ "status": "review",
+ "documents": ["SRC-LAW", "SRC-TIME", "SRC-LIB"],
+ "lines": [
+  {"who": "V", "text": "Before we open the first file, here is where things stand, as of December fifteenth, twenty twenty-six.", "caption": "Before we open the first file, here is where things stand, as of December 15, 2026.", "look": "cam"},
+  {"who": "W", "text": "The Epstein Files Transparency Act became law on November nineteenth, twenty twenty-five. It gave the Justice Department thirty days to publish its unclassified records on the case.", "caption": "The Epstein Files Transparency Act became law on November 19, 2025. It gave the Justice Department 30 days to publish its unclassified records on the case.", "look": "cam", "a": "SRC-LAW:1#when", "claim": "law"},
+  {"who": "V", "text": "The law says a record can't be held back because it's embarrassing, or politically sensitive. The department can withhold information that identifies victims, child abuse material, images of death or injury, anything that would jeopardize an active federal case, and classified information.", "look": "a", "a": "SRC-LAW:1#no", "full": "a", "claim": "withhold"},
+  {"who": "W", "text": "The first records under that law went up on December nineteenth. The largest release came on January thirtieth. More than three million pages.", "caption": "The first records under that law went up on December 19. The largest release came on January 30. More than three million pages.", "look": "b", "b": "SRC-TIME:1", "claim": "pages"},
+  {"who": "V", "text": "Three days later, the department said it had taken down several thousand documents and media files. Lawyers for survivors had reported that names and personal details were showing.", "look": "cam", "b": "SRC-TIME:1#down", "claim": "withdrawn"},
+  {"who": "W", "text": "Which is why nothing from those files goes on this air until it has been through the locked drawer, and past a human being.", "look": "cam", "mood": "firm", "gap": 0.6},
+  {"who": "V", "text": "The department's library was last updated on December eleventh. It asks visitors to confirm that they're eighteen. And it asks anyone who finds a victim's information in there to report it, so it can be fixed. The address is on your screen.", "caption": "The department's library was last updated on December 11. It asks visitors to confirm that they're 18. And it asks anyone who finds a victim's information in there to report it, so it can be fixed. The address is on your screen.", "look": "cam", "a": "SRC-LIB:1#report", "claim": "library"},
+  {"who": "W", "text": "And what we don't know.", "look": "partner", "gap": 0.7},
+  {"who": "V", "text": "What's in the pages that haven't been released. News reports put that at roughly two and a half million.", "look": "cam", "claim": "unreleased"},
+  {"who": "W", "text": "A name in those files is a name in those files.", "look": "cam", "mood": "firm", "gap": 0.5},
+  {"who": "V", "text": "We'll read them one page at a time.", "look": "cam", "cam": "push", "mood": "soft", "gap": 0.5}
+ ]
+}

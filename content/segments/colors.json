@@ -1,0 +1,21 @@
+{
+ "id": "colors",
+ "show": "THE READING ROOM",
+ "title": "Five Colors",
+ "kind": "explainer",
+ "status": "approved",
+ "lines": [
+  {"who": "W", "text": "Every claim on this program wears a color. It sits right there on your screen.", "look": "cam", "act": "lean"},
+  {"who": "V", "text": "Green. Verified. We can show you the page, and something independent backs it up.", "look": "cam", "badge": "GREEN"},
+  {"who": "W", "text": "Blue. It's in the document. That's all blue means. Somebody wrote it down.", "look": "cam", "badge": "BLUE", "act": "pencil"},
+  {"who": "V", "text": "Yellow. An allegation nobody has proved. A tip is yellow. A tip typed on government letterhead is still yellow.", "look": "cam", "badge": "YELLOW", "mood": "firm"},
+  {"who": "W", "text": "Orange. People disagree, and we'll tell you who.", "look": "cam", "badge": "ORANGE"},
+  {"who": "V", "text": "Gray. We don't know.", "look": "cam", "badge": "GRAY", "gap": 0.5},
+  {"who": "W", "text": "I used to hate gray.", "look": "desk", "badge": "GRAY", "gap": 0.7},
+  {"who": "V", "text": "You were a menace.", "look": "partner", "mood": "dry"},
+  {"who": "W", "text": "Gray is most of it, honestly.", "look": "cam", "mood": "soft", "gap": 0.6},
+  {"who": "V", "text": "That may be the most responsible thing you have ever said.", "look": "partner", "act": "turn", "gap": 0.7},
+  {"who": "W", "text": "Could I get that in writing?", "look": "partner", "act": "lean", "mood": "excited"},
+  {"who": "V", "text": "No.", "look": "desk", "mood": "dry", "gap": 0.45}
+ ]
+}

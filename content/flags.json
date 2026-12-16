@@ -1,0 +1,6 @@
+[
+ {"kind": "bars", "doc": "DEMO-004", "page": 1, "note": "Black bar with no reason code"},
+ {"kind": "mail", "doc": "DEMO-003", "page": 2, "note": "Warrant mailed to an old address"},
+ {"kind": "heading", "doc": "DEMO-002", "page": 1, "note": "Quantity in cartons, read as items"},
+ {"kind": "stapler", "doc": "DEMO-004", "page": 2, "note": "399 counted, 400 bought"}
+]

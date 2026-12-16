@@ -1,0 +1,23 @@
+{
+ "id": "open",
+ "show": "THE DAILY BRIEFING",
+ "title": "On the desk",
+ "kind": "explainer",
+ "status": "approved",
+ "lines": [
+  {"who": "W", "text": "Good evening. The coffee is terrible, the filing cabinets are full, and it's late. I'm Walter Graves.", "look": "cam", "act": "lean"},
+  {"who": "V", "text": "I'm Vivian Cross. We read public documents out loud, one page at a time.", "look": "cam"},
+  {"who": "W", "text": "Twenty-two years I've been doing this.", "look": "cam", "mood": "proud"},
+  {"who": "V", "text": "Nineteen. I checked.", "look": "partner", "act": "turn", "mood": "dry"},
+  {"who": "W", "text": "...Nineteen years.", "look": "desk", "mood": "deflate", "gap": 0.75},
+  {"who": "V", "text": "This is Redacted. The documents are real. The reporters are puppets.", "look": "cam", "cam": "push", "gap": 0.5},
+  {"who": "W", "text": "Somebody had to say it.", "look": "partner"},
+  {"who": "V", "text": "We do, actually. It's policy. Our faces, our voices and our scripts are made with A.I. A person approves what goes to air.", "look": "cam", "note": "ai"},
+  {"who": "W", "text": "On the desk tonight. Four hundred staplers, one county, and a receiving log that does not add up.", "look": "cam", "act": "lean", "mood": "excited", "a": "DEMO-001:1"},
+  {"who": "V", "text": "It's a practice file, Walter. Tell them it's a practice file.", "look": "partner", "act": "glasses"},
+  {"who": "W", "text": "It's a practice file. The county is invented. The staplers are invented. We're testing the machinery before we point it at anything that matters.", "look": "cam", "mood": "sheepish"},
+  {"who": "V", "text": "After that, who gets to use the black marker, and why. And Walter's name turns up somewhere he would rather it hadn't.", "look": "cam", "b": "DEMO-005:1?"},
+  {"who": "W", "text": "It what?", "look": "partner", "act": "startle", "gap": 0.35, "mood": "alarm"},
+  {"who": "V", "text": "Let's begin.", "look": "cam", "gap": 0.7, "mood": "dry"}
+ ]
+}

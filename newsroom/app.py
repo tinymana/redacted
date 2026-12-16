@@ -1,0 +1,118 @@
+"""The producer dashboard.   python -m newsroom.app   then open http://127.0.0.1:8010
+It only answers on this computer. The first visit sets the password."""
+import hashlib, hmac, json, os, secrets, subprocess, tempfile, threading, time
+from fastapi import FastAPI, Request, Response, UploadFile, Form, File
+from fastapi.responses import HTMLResponse, JSONResponse, FileResponse
+from fastapi.staticfiles import StaticFiles
+from . import store, ingest, desk, publish as pub
+ROOT = os.environ.get('REDACTED_SITE', pub.ROOT); HOME = store.HOME; DB = store.connect(HOME); LOCK = threading.RLock(); KEY = os.path.join(HOME, 'password.json'); SESS = {}; FAILS = []
+app = FastAPI(docs_url=None, redoc_url=None, openapi_url=None)
+def scrypt(p, salt): return hashlib.scrypt(p.encode(), salt=bytes.fromhex(salt), n=2 ** 15, r=8, p=1, maxmem=2 ** 26).hex()
+def worker():
+    ingest.recover(DB)
+    while True:
+        with LOCK: n = ingest.run_queue(DB, HOME, 1)
+        time.sleep(.05 if n else 1.5)
+@app.middleware('http')
+async def guard(q: Request, go):
+    host = q.headers.get('host', '').split(':')[0]
+    if host not in ('127.0.0.1', 'localhost'): return JSONResponse({'error': 'This dashboard only answers on its own computer.'}, 403)
+    if q.url.path.startswith('/api/') and q.method != 'GET' and q.headers.get('x-desk') != '1': return JSONResponse({'error': 'Refused.'}, 403)
+    if q.url.path.startswith('/api/') and q.url.path not in ('/api/login', '/api/state') and SESS.get(q.cookies.get('desk', ''), 0) < time.time(): return JSONResponse({'error': 'Sign in first.'}, 401)
+    try: r = await go(q)
+    except desk.No as e: return JSONResponse({'error': str(e)}, 400)
+    r.headers.update({'X-Frame-Options': 'SAMEORIGIN', 'Cache-Control': 'no-store', 'Referrer-Policy': 'no-referrer'}); return r
+@app.exception_handler(desk.No)
+async def no(q, e): return JSONResponse({'error': str(e)}, 400)
+@app.get('/api/state')
+def state(q: Request): return {'first': not os.path.exists(KEY), 'in': SESS.get(q.cookies.get('desk', ''), 0) > time.time()}
+@app.post('/api/login')
+def login(b: dict, r: Response):
+    p = b.get('password', ''); t = time.time(); FAILS[:] = [x for x in FAILS if x > t - 300]
+    if len(FAILS) >= 8: raise desk.No('Too many tries. Wait five minutes.')
+    if not os.path.exists(KEY):
+        if len(p) < 10: raise desk.No('Use at least 10 characters.')
+        s = secrets.token_hex(16); pub.save(KEY, {'salt': s, 'hash': scrypt(p, s)}); os.chmod(KEY, 0o600)
+    k = pub.load(KEY)
+    if not hmac.compare_digest(scrypt(p, k['salt']), k['hash']): FAILS.append(t); raise desk.No('That password is not right.')
+    s = secrets.token_urlsafe(32); SESS[s] = t + 12 * 3600; r.set_cookie('desk', s, httponly=True, samesite='strict', max_age=12 * 3600); return {'ok': True}
+@app.get('/api/desk')
+def overview():
+    with LOCK:
+        r = pub.publish(ROOT, desk.stats(DB)) if not os.path.exists(os.path.join(ROOT, 'data', 'rundown.json')) else None
+        sch = pub.load(os.path.join(ROOT, 'content', 'schedule.json')); run = pub.load(os.path.join(ROOT, 'data', 'rundown.json')); on = {i['id'] for i in run['items']}; docs = {d['id']: d for d in pub.load(os.path.join(ROOT, 'data', 'files.json'))}; claims = pub.load(os.path.join(ROOT, 'content', 'claims.json')); fix = pub.load(os.path.join(ROOT, 'content', 'corrections.json')); gone = {w['doc'] for w in fix['withdrawn']}; S = []
+        for f in sorted(os.listdir(os.path.join(ROOT, 'content', 'segments'))):
+            s = pub.load(os.path.join(ROOT, 'content', 'segments', f)); S.append({'id': s['id'], 'show': s['show'], 'title': s['title'], 'kind': s['kind'], 'status': s['status'], 'air': s['id'] in on, 'why': pub.check(s, docs, claims, gone), 'lines': [{'who': l['who'], 'text': l.get('caption', l['text']), 'claim': l.get('claim') and {'id': l['claim'], **claims.get(l['claim'], {})}} for l in s['lines']]})
+        rows = lambda q: [dict(x) for x in DB.execute(q)]
+        return {'stats': pub.load(os.path.join(ROOT, 'data', 'stats.json')), 'off': bool(sch.get('off')), 'segments': S, 'docs': rows("SELECT id,title,type,doc_date,source_url,status,pages,version,replaces,duplicate_of,family,error,added FROM docs ORDER BY CASE status WHEN 'quarantine' THEN 0 WHEN 'review' THEN 1 WHEN 'failed' THEN 2 ELSE 3 END, added DESC LIMIT 400"), 'counts': {r['status']: r['n'] for r in rows('SELECT status, COUNT(*) n FROM docs GROUP BY status')}, 'claims': [{**c, 'problems': json.loads(c['problems'] or '[]'), 'sources': rows(f"SELECT doc,page,passage FROM claim_sources WHERE claim={int(c['id'])}")} for c in rows('SELECT * FROM claims ORDER BY id DESC LIMIT 200')], 'fix': fix, 'log': rows('SELECT * FROM log ORDER BY rowid DESC LIMIT 80'), 'sources': rows('SELECT * FROM sources')}
+@app.post('/api/import')
+async def imp(files: list[UploadFile] = File(...), title: str = Form(''), type: str = Form(''), date: str = Form(''), url: str = Form(''), source: str = Form(''), who: str = Form('')):
+    who = desk.person(who); out = []
+    for f in files:
+        with tempfile.TemporaryDirectory() as t:
+            p = os.path.join(t, os.path.basename(f.filename or 'file').replace('\\', '_')[:120])
+            with open(p, 'wb') as o:
+                while b := await f.read(1 << 20): o.write(b)
+            with LOCK: i, w = ingest.add(DB, HOME, p, source_url=url.strip() or None, source_name=source.strip() or None, title=(title.strip() if len(files) == 1 else '') or None, doc_type=type or None, doc_date=date or None, who=who)
+        out.append({'file': f.filename, 'id': i, 'result': w})
+    return out
+@app.get('/api/doc/{i}')
+def one(i: str):
+    d = dict(desk.doc(DB, i)); locked = d['status'] == 'quarantine'
+    d['page_list'] = [{**dict(p), 'text': '' if p['photo'] else ingest.mask(p['text'] or ''), 'why': [dict(f) for f in DB.execute('SELECT kind, detail FROM findings WHERE doc=? AND page=?', (i, p['n']))]} for p in DB.execute('SELECT n,text,method,bars,hidden,codes,bates,photo,withheld FROM pages WHERE doc=? ORDER BY n LIMIT 300', (i,))]; d['locked'] = locked; return d
+@app.get('/api/original/{i}')
+def original(i: str):
+    d = desk.doc(DB, i); p = os.path.join(HOME, 'files', i + os.path.splitext(d['filename'])[1].lower()); store.log(DB, 'operator', 'opened original', i); DB.commit(); return FileResponse(p, filename=i + os.path.splitext(p)[1])
+@app.get('/api/search')
+def find(q: str): return [{**r, 'found': ingest.mask(r['found'])} for r in ingest.search(DB, q)]
+def act(f):
+    with LOCK: f(); desk.send(DB, ROOT)
+    return {'ok': True}
+@app.post('/api/doc/{i}/{what}')
+def doc_do(i: str, what: str, b: dict):
+    w = b.get('who'); n = b.get('note', '')
+    if what == 'unlock': return act(lambda: desk.unlock(DB, i, w, n))
+    if what in ('approve', 'reject'): return act(lambda: desk.decide(DB, i, w, what == 'approve', n))
+    if what == 'withhold': return act(lambda: desk.withhold(DB, i, int(b['page']), w, b.get('on', True)))
+    if what == 'withdraw': return act(lambda: desk.withdraw(DB, ROOT, i, w, n))
+    if what == 'retry':
+        with LOCK, DB: DB.execute("UPDATE docs SET status='queued', attempts=0 WHERE id=? AND status='failed'", (i,))
+        return {'ok': True}
+    raise desk.No('Unknown action.')
+@app.post('/api/claim')
+def claim(b: dict):
+    with LOCK: n, p = desk.claim(DB, b.get('text', ''), b.get('class', ''), b.get('sources', []), response=b.get('response', ''), who=desk.person(b.get('who')))
+    return {'id': n, 'problems': p}
+@app.post('/api/claim/{n}/approve')
+def claim_ok(n: int, b: dict): return act(lambda: desk.approve_claim(DB, n, b.get('who'), b.get('confirm') is True))
+@app.post('/api/segment/{i}')
+def seg(i: str, b: dict): return act(lambda: desk.segment(ROOT, i, b.get('ok') is True, b.get('who'), DB))
+@app.post('/api/stop')
+def stop(b: dict):
+    def f():
+        who = desk.person(b.get('who')); p = os.path.join(ROOT, 'content', 'schedule.json'); s = pub.load(p); s['off'] = bool(b.get('off')); pub.save(p, s); store.log(DB, who, 'emergency stop' if s['off'] else 'back on air'); DB.commit()
+    return act(f)
+@app.post('/api/correction')
+def fix(b: dict):
+    def f():
+        who = desk.person(b.get('who')); t = (b.get('text') or '').strip()
+        if len(t) < 10: raise desk.No('Write what was wrong and what is right.')
+        p = os.path.join(ROOT, 'content', 'corrections.json'); c = pub.load(p); c['corrections'].insert(0, {'date': store.now()[:10], 'text': t}); pub.save(p, c); store.log(DB, who, 'correction', '', t); DB.commit()
+    return act(f)
+@app.post('/api/source')
+def src(b: dict):
+    try: return {'state': ingest.check_source(DB, b['url'], b.get('name', ''))}
+    except Exception as e: raise desk.No(f'Could not check that page: {e}')
+@app.post('/api/send')
+def send(b: dict):
+    """Push the approved data to GitHub, which is what the public site and the stream read."""
+    who = desk.person(b.get('who')); run = lambda *a: subprocess.run(['git', '-C', ROOT, *a], capture_output=True, text=True, timeout=120)
+    with LOCK: desk.send(DB, ROOT); run('add', 'data', 'content'); c = run('commit', '-m', f'On air update by {who}'); p = run('push')
+    if p.returncode: raise desk.No('The update is saved here but GitHub did not take it: ' + (p.stderr or c.stderr)[-300:])
+    return {'ok': True, 'note': 'Sent. The site updates in a minute or two.'}
+for d in ('broadcast', 'assets', 'media', 'data'): app.mount('/' + d, StaticFiles(directory=os.path.join(ROOT if d == 'data' else pub.ROOT, d), html=True))
+@app.get('/')
+def page(): return HTMLResponse(open(os.path.join(os.path.dirname(__file__), 'dashboard.html'), encoding='utf-8').read())
+threading.Thread(target=worker, daemon=True).start()
+if __name__ == '__main__':
+    import uvicorn; print('Producer dashboard: http://127.0.0.1:8010', flush=True); uvicorn.run(app, host='127.0.0.1', port=8010, log_level='warning')

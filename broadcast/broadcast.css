@@ -1,0 +1,31 @@
+@font-face{font-family:"Public Sans";font-weight:500;src:url(../assets/fonts/public-sans-latin-500-normal.woff2) format("woff2")}
+@font-face{font-family:"Public Sans";font-weight:700;src:url(../assets/fonts/public-sans-latin-700-normal.woff2) format("woff2")}
+@font-face{font-family:"Public Sans";font-weight:900;src:url(../assets/fonts/public-sans-latin-900-normal.woff2) format("woff2")}
+@font-face{font-family:"Courier Prime";font-weight:400;src:url(../assets/fonts/courier-prime-latin-400-normal.woff2) format("woff2")}
+@font-face{font-family:"Courier Prime";font-weight:700;src:url(../assets/fonts/courier-prime-latin-700-normal.woff2) format("woff2")}
+:root{--ink:#0b0b0c;--paper:#ece5d8;--red:#b3121d;--coal:#1b1c1f}
+*{box-sizing:border-box;margin:0}[hidden]{display:none!important}
+html,body{height:100%;background:#000;color:var(--paper);font-family:"Public Sans",system-ui,sans-serif;overflow:hidden}
+body{display:grid;place-items:center}
+#tv{position:relative;width:min(100vw,177.78vh);width:min(100dvw,177.78dvh);aspect-ratio:16/9;overflow:hidden;background:var(--ink);container-type:size;font-weight:500}
+#tv>*{position:absolute}
+#c,#vig,#grain,#gfx,#full,#doc{inset:0;width:100%;height:100%}
+#vig{pointer-events:none;background:radial-gradient(ellipse 78% 82% at 50% 47%,transparent 52%,#000000a8 118%)}
+#grain{pointer-events:none;opacity:.07;mix-blend-mode:overlay;background-size:256px;inset:-64px;width:calc(100% + 128px);height:calc(100% + 128px)}
+#gfx{pointer-events:none}#gfx>*{position:absolute}
+.rd{position:relative;display:inline-block;font-weight:900}.rd i{font-style:normal}.rd::after{content:"";position:absolute;left:-4%;right:-4%;top:46%;height:13%;background:var(--red)}
+#air{font-size:1.02cqw;font-weight:700;background:var(--red);color:#fff;padding:.32cqw .7cqw}#air.rep{background:#0b0b0cd0;color:var(--paper)}
+#strip .rd{font-size:1.5cqw;letter-spacing:.13em}
+#tag{left:0;top:0;font-size:1.12cqw;font-weight:700;background:var(--paper);color:var(--ink);padding:.42cqw 1.1cqw .42cqw 2.6cqw;border-left:.45cqw solid var(--red)}#tag:empty{display:none}
+#l3{left:3cqw;bottom:12.4cqw;background:#0b0b0cf0;padding:.85cqw 2cqw .9cqw 1.25cqw;border-left:.5cqw solid var(--red);opacity:0}#l3 b{display:block;font-size:2.5cqw;font-weight:900;line-height:1.08}#l3 span{font:400 1.36cqw "Courier Prime",monospace;color:#ece5d8c8}
+#ev{right:3cqw;bottom:12.4cqw;display:flex;max-width:40cqw;background:#0b0b0cf2;opacity:0}#ev i{width:1.15cqw;background:var(--c)}#ev div{padding:.85cqw 1.25cqw .95cqw}#ev b{display:block;font-size:1.12cqw;font-weight:900;color:var(--c)}#ev span{display:block;font-size:1.5cqw;font-weight:700;line-height:1.25;margin:.15cqw 0 .25cqw}#ev em{font:400 1.12cqw "Courier Prime",monospace;color:#ece5d8c0}
+#cap{left:10cqw;right:10cqw;bottom:4.4cqw;text-align:center;font-size:2.05cqw;line-height:1.28;font-weight:700;text-wrap:balance;text-shadow:0 0 .35cqw #000,0 .1cqw .7cqw #000,0 0 1.6cqw #000}#cap.box span{background:#0b0b0ce6;box-decoration-break:clone;-webkit-box-decoration-break:clone;padding:.15cqw .7cqw}#cap b{font-weight:900;font-size:1.45cqw;margin-right:.7em}#cap .W{color:#ff9d45}#cap .V{color:#5fc9cf}
+#strip{left:0;right:0;bottom:0;height:3.1cqw;padding:0 3cqw;background:#0b0b0cf2;border-top:.16cqw solid var(--red);display:flex;align-items:center;gap:1.5cqw;font-size:1.2cqw;font-weight:700}#strip span{white-space:nowrap}#seg{flex:1;overflow:hidden;text-overflow:ellipsis}#seg em{font-style:normal;font-weight:500;color:#ece5d8b8;margin-left:.8em}#pages{font-family:"Courier Prime",monospace;font-size:1.28cqw}#pages b{color:#fff}#clock{font-variant-numeric:tabular-nums}
+#doc{background:radial-gradient(ellipse at 50% 35%,#26282c,#08090a 78%);overflow:hidden}#docc{position:absolute;left:50%;top:50%;box-shadow:0 1.6cqw 4cqw #000;transform-origin:0 0}
+#docid{position:absolute;left:3cqw;bottom:12.4cqw;background:#0b0b0cf0;border-left:.5cqw solid var(--red);padding:.8cqw 1.4cqw;font:400 1.25cqw/1.4 "Courier Prime",monospace;max-width:25cqw}#docid b{display:block;font:900 1.65cqw/1.15 "Public Sans",sans-serif;margin-bottom:.25cqw}
+#full{pointer-events:none}#full>div{position:absolute;inset:0}
+#load{inset:0;display:grid;place-items:center;background:var(--ink);font:400 2.2cqw "Courier Prime",monospace}
+#ui{inset:auto 0 0;display:flex;justify-content:space-between;align-items:end;padding:12px 12px calc(3.1cqw + 12px);z-index:5;pointer-events:none;transition:opacity .4s}#ui span{display:flex;gap:8px}#ui.idle{opacity:0}
+button{pointer-events:auto;font:700 15px "Public Sans",system-ui,sans-serif;min-height:44px;padding:0 16px;color:#fff;background:#0b0b0ce8;border:1px solid #ece5d866;border-radius:3px;cursor:pointer}button:hover{background:#26272b}button:focus-visible{outline:3px solid #fff;outline-offset:2px}#sound:not(.on){background:var(--red);border-color:var(--red)}#cc[aria-pressed=false]{color:#ece5d899;text-decoration:line-through}
+.obs #ui{display:none}
+@container (max-width:640px){#cap{font-size:3.3cqw;left:4cqw;right:4cqw}#cap b{font-size:2.5cqw}#tag{font-size:2.2cqw}#strip .rd{font-size:2.4cqw}#air{font-size:1.9cqw}#strip{height:4.6cqw;font-size:2.1cqw}#pages{display:none}#cap{bottom:5.9cqw}#l3,#ev,#docid{bottom:15.5cqw}#ev{max-width:56cqw}#ev b{font-size:2cqw}#ev span{font-size:2.4cqw}#ev em{font-size:1.9cqw}#l3 b{font-size:3.6cqw}#l3 span,#docid{font-size:2.1cqw}#docid b{font-size:2.5cqw}#docid{max-width:29cqw}}

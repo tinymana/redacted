@@ -1,0 +1,148 @@
+{
+ "id": "DEMO-004",
+ "demo": true,
+ "source": "Fictional practice record made for REDACTED",
+ "url": null,
+ "title": "Storage Memo and 1988 Inventory",
+ "type": "Memorandum",
+ "date": "1987-06-09",
+ "dateKind": "document",
+ "pages": [
+  {
+   "head": [
+    "BELLWEATHER COUNTY",
+    "OFFICE OF SUPPLY"
+   ],
+   "rows": [
+    {
+     "t": "MEMORANDUM",
+     "big": 1
+    },
+    {
+     "g": 0.4
+    },
+    {
+     "k": [
+      "DATE",
+      "June 9, 1987"
+     ]
+    },
+    {
+     "k": [
+      "TO",
+      "Annex Receiving"
+     ]
+    },
+    {
+     "k": [
+      "RE",
+      "Staplers, P.O. 4471"
+     ]
+    },
+    {
+     "rule": 1
+    },
+    {
+     "g": 0.5
+    },
+    {
+     "t": "Hold the staplers in Room 12 until",
+     "id": "room"
+    },
+    {
+     "t": "departments send for them."
+    },
+    {
+     "g": 0.4
+    },
+    {
+     "bar": [
+      "Per ",
+      0.36,
+      "."
+     ],
+     "id": "bar"
+    },
+    {
+     "g": 2.6
+    },
+    {
+     "t": "Page 1 of 2",
+     "small": 1
+    }
+   ]
+  },
+  {
+   "head": [
+    "BELLWEATHER COUNTY",
+    "OFFICE OF SUPPLY"
+   ],
+   "rows": [
+    {
+     "t": "ANNUAL INVENTORY, 1988",
+     "big": 1
+    },
+    {
+     "g": 0.5
+    },
+    {
+     "c": [
+      "ITEM",
+      "ROOM",
+      "COUNT"
+     ],
+     "h": 1,
+     "w": [
+      0.56,
+      0.2,
+      0.24
+     ]
+    },
+    {
+     "c": [
+      "Lamp, desk",
+      "9",
+      "6"
+     ],
+     "w": [
+      0.56,
+      0.2,
+      0.24
+     ]
+    },
+    {
+     "c": [
+      "Stapler, heavy-duty",
+      "12",
+      "399"
+     ],
+     "w": [
+      0.56,
+      0.2,
+      0.24
+     ],
+     "id": "count"
+    },
+    {
+     "c": [
+      "Ribbon, typewriter",
+      "9",
+      "1"
+     ],
+     "w": [
+      0.56,
+      0.2,
+      0.24
+     ]
+    },
+    {
+     "g": 2
+    },
+    {
+     "t": "Page 2 of 2",
+     "small": 1
+    }
+   ]
+  }
+ ]
+}

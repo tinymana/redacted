@@ -1,0 +1,167 @@
+{
+ "id": "DEMO-003",
+ "demo": true,
+ "source": "Fictional practice record made for REDACTED",
+ "url": null,
+ "title": "Payment Vouchers, P.O. 4471",
+ "type": "Financial record",
+ "date": "1987-04-30",
+ "dateKind": "document",
+ "pages": [
+  {
+   "head": [
+    "BELLWEATHER COUNTY",
+    "TREASURER"
+   ],
+   "rows": [
+    {
+     "t": "PAYMENT VOUCHERS  /  P.O. 4471",
+     "big": 1
+    },
+    {
+     "g": 0.5
+    },
+    {
+     "c": [
+      "VOUCHER",
+      "DATE",
+      "VENDOR",
+      "AMOUNT"
+     ],
+     "h": 1,
+     "w": [
+      0.2,
+      0.2,
+      0.35,
+      0.25
+     ]
+    },
+    {
+     "c": [
+      "87-1120",
+      "Apr 2",
+      "Harlan & Pike",
+      "$4,780.00"
+     ],
+     "w": [
+      0.2,
+      0.2,
+      0.35,
+      0.25
+     ],
+     "id": "both",
+     "span": 2
+    },
+    {
+     "c": [
+      "87-1164",
+      "Apr 30",
+      "Harlan & Pike",
+      "$4,780.00"
+     ],
+     "w": [
+      0.2,
+      0.2,
+      0.35,
+      0.25
+     ]
+    },
+    {
+     "g": 1.2
+    },
+    {
+     "t": "Voucher 87-1164 marked REISSUE."
+    },
+    {
+     "t": "See page 2 for warrant status."
+    },
+    {
+     "g": 1.5
+    },
+    {
+     "t": "Page 1 of 2",
+     "small": 1
+    }
+   ]
+  },
+  {
+   "head": [
+    "BELLWEATHER COUNTY",
+    "TREASURER"
+   ],
+   "rows": [
+    {
+     "t": "WARRANT STATUS",
+     "big": 1
+    },
+    {
+     "g": 0.5
+    },
+    {
+     "c": [
+      "VOUCHER",
+      "STATUS",
+      "DATE"
+     ],
+     "h": 1,
+     "w": [
+      0.24,
+      0.52,
+      0.24
+     ]
+    },
+    {
+     "c": [
+      "87-1120",
+      "Returned by post office.",
+      "Apr 24"
+     ],
+     "w": [
+      0.24,
+      0.52,
+      0.24
+     ]
+    },
+    {
+     "c": [
+      "",
+      "VOIDED, not cashed",
+      "Apr 28"
+     ],
+     "w": [
+      0.24,
+      0.52,
+      0.24
+     ],
+     "id": "void"
+    },
+    {
+     "c": [
+      "87-1164",
+      "CASHED",
+      "May 6"
+     ],
+     "w": [
+      0.24,
+      0.52,
+      0.24
+     ],
+     "id": "cashed"
+    },
+    {
+     "g": 1
+    },
+    {
+     "t": "Vendor moved. New address on file."
+    },
+    {
+     "g": 1.5
+    },
+    {
+     "t": "Page 2 of 2",
+     "small": 1
+    }
+   ]
+  }
+ ]
+}

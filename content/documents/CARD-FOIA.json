@@ -1,0 +1,86 @@
+{
+ "id": "CARD-FOIA",
+ "demo": false,
+ "card": true,
+ "title": "Reading the codes",
+ "type": "Source card",
+ "source": "5 U.S.C. 552(b), Freedom of Information Act",
+ "url": "https://www.justice.gov/oip/freedom-information-act-5-usc-552",
+ "date": null,
+ "pages": [
+  {
+   "head": [
+    "SOURCE CARD",
+    "FREEDOM OF INFORMATION ACT"
+   ],
+   "rows": [
+    {
+     "t": "What the codes mean",
+     "big": 1
+    },
+    {
+     "g": 0.5
+    },
+    {
+     "k": [
+      "(b)(6)",
+      "Personal privacy: personnel,"
+     ],
+     "id": "b6",
+     "span": 2
+    },
+    {
+     "k": [
+      "",
+      "medical and similar files"
+     ]
+    },
+    {
+     "g": 0.4
+    },
+    {
+     "k": [
+      "(b)(7)(C)",
+      "Personal privacy: law"
+     ],
+     "id": "b7c",
+     "span": 2
+    },
+    {
+     "k": [
+      "",
+      "enforcement records"
+     ]
+    },
+    {
+     "g": 0.4
+    },
+    {
+     "k": [
+      "(b)(7)(A)",
+      "Could interfere with"
+     ],
+     "id": "b7a",
+     "span": 2
+    },
+    {
+     "k": [
+      "",
+      "enforcement proceedings"
+     ]
+    },
+    {
+     "g": 1
+    },
+    {
+     "t": "Summary by REDACTED. The law itself is",
+     "small": 1
+    },
+    {
+     "t": "at justice.gov/oip",
+     "small": 1
+    }
+   ]
+  }
+ ]
+}

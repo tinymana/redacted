@@ -1,0 +1,123 @@
+{
+ "id": "DEMO-001",
+ "demo": true,
+ "source": "Fictional practice record made for REDACTED",
+ "url": null,
+ "title": "Purchase Order 4471",
+ "type": "Purchase order",
+ "date": "1987-03-03",
+ "dateKind": "document",
+ "pages": [
+  {
+   "head": [
+    "BELLWEATHER COUNTY",
+    "OFFICE OF SUPPLY"
+   ],
+   "rows": [
+    {
+     "t": "PURCHASE ORDER No. 4471",
+     "id": "title",
+     "big": 1
+    },
+    {
+     "g": 0.4
+    },
+    {
+     "k": [
+      "DATE",
+      "March 3, 1987"
+     ]
+    },
+    {
+     "k": [
+      "VENDOR",
+      "Harlan & Pike Office Goods"
+     ]
+    },
+    {
+     "k": [
+      "SHIP TO",
+      "County Annex, Receiving"
+     ]
+    },
+    {
+     "g": 0.5
+    },
+    {
+     "c": [
+      "LINE",
+      "DESCRIPTION",
+      "QTY",
+      "UNIT",
+      "PRICE"
+     ],
+     "h": 1,
+     "w": [
+      0.1,
+      0.48,
+      0.12,
+      0.13,
+      0.17
+     ]
+    },
+    {
+     "c": [
+      "1",
+      "Stapler, heavy-duty",
+      "400",
+      "EACH",
+      "$11.95"
+     ],
+     "w": [
+      0.1,
+      0.48,
+      0.12,
+      0.13,
+      0.17
+     ],
+     "id": "qty"
+    },
+    {
+     "c": [
+      "2",
+      "Packed 10 per carton",
+      "",
+      "",
+      ""
+     ],
+     "w": [
+      0.1,
+      0.7,
+      0.1,
+      0.05,
+      0.05
+     ],
+     "id": "pack"
+    },
+    {
+     "g": 0.5
+    },
+    {
+     "k": [
+      "TOTAL",
+      "$4,780.00"
+     ]
+    },
+    {
+     "g": 1.2
+    },
+    {
+     "t": "Authorized: Office of Supply"
+    },
+    {
+     "g": 0.9
+    },
+    {
+     "t": "Departmental headcount this fiscal year: 61",
+     "small": 1,
+     "id": "staff"
+    }
+   ]
+  }
+ ]
+}

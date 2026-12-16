@@ -1,0 +1,112 @@
+{
+ "id": "DEMO-005",
+ "demo": true,
+ "source": "Fictional practice record made for REDACTED",
+ "url": null,
+ "title": "Visitor Log, County Annex",
+ "type": "Log",
+ "date": "1987-05-11",
+ "dateKind": "event",
+ "pages": [
+  {
+   "head": [
+    "BELLWEATHER COUNTY",
+    "COUNTY ANNEX  /  FRONT DESK"
+   ],
+   "rows": [
+    {
+     "t": "VISITOR LOG",
+     "big": 1
+    },
+    {
+     "t": "May 11, 1987"
+    },
+    {
+     "g": 0.4
+    },
+    {
+     "c": [
+      "IN",
+      "NAME",
+      "PURPOSE",
+      "OUT"
+     ],
+     "h": 1,
+     "w": [
+      0.17,
+      0.35,
+      0.31,
+      0.17
+     ]
+    },
+    {
+     "c": [
+      "9:02",
+      "P. Lindqvist",
+      "Delivery",
+      "9:10"
+     ],
+     "w": [
+      0.17,
+      0.35,
+      0.31,
+      0.17
+     ]
+    },
+    {
+     "c": [
+      "9:48",
+      "D. Abara",
+      "Tax bill",
+      "10:05"
+     ],
+     "w": [
+      0.17,
+      0.35,
+      0.31,
+      0.17
+     ]
+    },
+    {
+     "c": [
+      "10:15",
+      "W. Graves",
+      "Parking",
+      "10:24"
+     ],
+     "w": [
+      0.17,
+      0.35,
+      0.31,
+      0.17
+     ],
+     "id": "name",
+     "idc": {
+      "why": 2
+     }
+    },
+    {
+     "c": [
+      "10:31",
+      "T. Moss",
+      "Dog license",
+      "10:50"
+     ],
+     "w": [
+      0.17,
+      0.35,
+      0.31,
+      0.17
+     ]
+    },
+    {
+     "g": 2
+    },
+    {
+     "t": "Visitors must sign out.",
+     "small": 1
+    }
+   ]
+  }
+ ]
+}
