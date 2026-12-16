@@ -22,12 +22,12 @@
     <div class="next"><h2>Up next</h2><ol id="next"></ol></div></div>
 </section>
 <section id="count" aria-label="Research progress">
-  <div class="pages"><h2>Pages read</h2><p class="big" id="pg-rel">0</p><p>released government pages</p><p class="sub"><b id="pg-clear">0</b> of them are in records a person has cleared for air. <b id="pg-prac">0</b> more are practice pages we made up to test the newsroom.</p></div>
-  <div class="naughty"><h2>The Naughty List</h2><p>Paperwork only. Never people.</p><table><thead><tr><th scope="col">Offense</th><th scope="col">Released</th><th scope="col">Practice</th></tr></thead><tbody id="naughty"></tbody></table></div>
+  <div class="pages"><h2>Pages read</h2><p class="big" id="pg-rel">0</p><p>released government pages</p><p class="sub"><b id="pg-clear">0</b> of them are in records a person has cleared for air. <span id="pracline"><b id="pg-prac">0</b> more are practice pages we made up to test the newsroom.</span></p></div>
+  <div class="naughty"><h2>The Naughty List</h2><p>Paperwork only. Never people.</p><table><thead><tr><th scope="col">Offense</th><th scope="col">Released</th><th scope="col" class="prac">Practice</th></tr></thead><tbody id="naughty"></tbody></table></div>
   <div class="words"><h2>The Word Count</h2><p>Every time a food word turns up on a page, its number goes up. It is a count, not a code: nobody has shown these words mean anything but lunch.</p><ol id="words"></ol></div>
 </section>
 <section id="files"><h2>The files</h2><p class="lede">Every record that has cleared review. Nothing is listed here until a person has approved it.</p>
-  <div class="find"><label>Search the pages<input id="q" type="search" autocomplete="off" placeholder="cartons"></label><label>Type<select id="type"><option value="">All types</option></select></label><label>Collection<select id="coll"><option value="">All</option><option value="real">Released records</option><option value="demo">Practice file</option><option value="card">Source cards</option></select></label></div>
+  <div class="find"><label>Search the pages<input id="q" type="search" autocomplete="off" placeholder="deadline"></label><label>Type<select id="type"><option value="">All types</option></select></label><label>Collection<select id="coll"><option value="">All</option><option value="real">Released records</option><option value="demo">Practice file</option><option value="card">Source cards</option></select></label></div>
   <p id="found" role="status"></p><div id="filelist"></div></section>
 <section id="timeline"><h2>Timeline</h2><p class="lede">When it happened, and when somebody wrote it down. Those are different dates, so each one says which it is.</p><ol id="tl"></ol></section>
 <section id="board"><h2>Evidence board</h2><p class="lede">A line goes up only when a page supports it. Choose a line or a card to see the page.</p><div class="bwrap"><svg id="svg" viewBox="0 0 1000 620" role="group" aria-label="Documented connections"></svg></div><div id="blink" aria-live="polite"></div></section>
@@ -39,7 +39,7 @@
   <h3>What we never do</h3><p>We don't treat a name in a document as a sign of wrongdoing. We don't rank people. We don't identify victims, guess at redactions, or publish private details, even when an agency has released them by mistake.</p>
   <h3>Facts, opinions and theories</h3><p>The jokes are jokes. The facts are sourced. When a host gives an opinion, the screen says OPINION. When Walter has a theory, the screen says THEORY, NOT EVIDENCE, and Vivian answers it.</p>
   <h3>Who is talking</h3><p>Walter and Vivian are puppets. Their faces, voices and scripts are made with AI. A person approves what goes to air.</p>
-  <h3>The first investigation</h3><p>The Epstein files released by the U.S. Department of Justice. None have aired yet. If you find a victim's information in the <a href="https://www.justice.gov/epstein">department's library</a>, report it to <a href="mailto:EFTA@usdoj.gov">EFTA@usdoj.gov</a>.</p></div>
+  <h3>The first investigation</h3><p>The Epstein files released by the U.S. Department of Justice. “Thirty Days” covers how they were released. No page from the files themselves has aired yet. If you find a victim's information in the <a href="https://www.justice.gov/epstein">department's library</a>, report it to <a href="mailto:EFTA@usdoj.gov">EFTA@usdoj.gov</a>.</p></div>
 </section>
 </main>
 <dialog id="dlg" aria-labelledby="dt"><form method="dialog"><button aria-label="Close">Close</button></form><div id="dbody"></div></dialog>

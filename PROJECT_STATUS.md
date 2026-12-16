@@ -7,9 +7,10 @@
 - Automatic director with 17 camera setups, including split screen and a full-screen document camera
 - Titles, segment cards, captions, lower thirds, evidence colors with the page behind each claim, repeats labelled, AI disclosure
 - One shared clock. Every viewer and the OBS stream see the same moment. It needs no server
-- 8 segments on air, about 9 and a half minutes. The first real investigation, "Thirty Days", is written and waiting for approval. It is kept out of this public repository until then
+- 6 segments on air, about 8 and a half minutes. The first real investigation, "Thirty Days", was approved by the owner, rechecked and put on air on December 16, 2026
+- The four practice segments are retired. Their scripts stay here for testing, and invented records are public only while a practice segment airs
 - Opinion lines are labelled on screen, must follow a sourced fact, and may not name a person
-- Final voices: "Walter Graves (REDACTED)" and "Vivian Cross (REDACTED)" in ElevenLabs. 146 takes are kept in `takes/`, each checked word for word by speech recognition
+- Final voices: "Walter Graves (REDACTED)" and "Vivian Cross (REDACTED)" in ElevenLabs. 205 takes are kept in `takes/`, each checked word for word by speech recognition
 - Website: live player, files with page search, timeline, evidence board, corrections, page counter, the Naughty List, the Word Count
 - The Word Count: food words tallied as pages are read, on the bunker screen, the strip and the website. Presented as a count, not a code. A script that treats a food word as a code can't air
 
@@ -37,7 +38,6 @@
 ## Not built yet
 
 - Semantic search, viewer questions and voting, picture-in-picture
-- Final recording of "Thirty Days", after its script is approved and its facts are rechecked
 - YouTube stream, automatic restart, monitoring, off-site backup
 - Host memory beyond what is in the scripts
 

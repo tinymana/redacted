@@ -68,11 +68,13 @@ def publish(root=ROOT, released=None):
         b = load(o('segments', i + '.json'), {})
         if b and b.get('status') != s['status']: b['status'] = s['status']; save(o('segments', i + '.json'), b)
     r = released or {}; flags = load(c('flags.json'), []); rf = dict(r.get('flags', {})); rf['withdrawn'] = max(rf.get('withdrawn', 0), len(withdrawn))
+    fake = {k for k, d in docs.items() if d.get('demo')}; show = any(i['kind'] == 'demo' for i in items)          # invented records are public only while a practice segment is on air
+    if not show: live = {k: d for k, d in live.items() if k not in fake}; claims = {k: v for k, v in claims.items() if not any(s['doc'] in fake for s in v['source'])}
     practice = [d for d in live.values() if d.get('demo')]
     stats = {'pages': {'practice': sum(len(d['pages']) for d in practice), 'released': r.get('pages', 0), 'cleared': r.get('cleared', 0)}, 'food': [{'word': w, 'n': r.get('food', {}).get(w, 0)} for w in FOOD], 'documents': {'practice': len(practice), 'released': r.get('documents', 0)}, 'discovered': r.get('discovered', 0), 'awaiting_review': r.get('review', 0),
              'segments': len({i['id'] for i in items if i['kind'] != 'ident'}), 'findings': {'practice': sum(1 for v in claims.values() if v['class'] == 'GREEN' and any(docs.get(s['doc'], {}).get('demo') for s in v['source'])), 'released': r.get('findings', 0)},
              'open_questions': [v['text'] for v in claims.values() if v['class'] == 'GRAY'],
-             'naughty': [{'id': k, 'label': n, 'practice': sum(1 for f in flags if f['kind'] == k and f['doc'] in live), 'released': rf.get(k, 0)} for k, n in NAUGHTY], 'updated': datetime.datetime.now(datetime.timezone.utc).strftime('%Y-%m-%dT%H:%MZ')}
+             'naughty': [{'id': k, 'label': n, 'practice': sum(1 for f in flags if f['kind'] == k and f['doc'] in live), 'released': rf.get(k, 0)} for k, n in NAUGHTY if show or rf.get(k) or k not in ('mail', 'heading', 'stapler')], 'updated': datetime.datetime.now(datetime.timezone.utc).strftime('%Y-%m-%dT%H:%MZ')}
     save(o('rundown.json'), {'epoch': sch['epoch'], 'items': items}); airing = {x.split(':')[0] for i in items if i['id'] in segs for x in [*segs[i['id']].get('documents', []), *(l[k] for l in segs[i['id']]['lines'] for k in ('a', 'b') if l.get(k))]}
     files = [{**d, 'held': True} if d.get('card') and not d.get('record') and k not in airing else d for k, d in live.items()]          # source cards for a script nobody has approved stay off the public list
     save(o('files.json'), files); save(o('claims.json'), claims); save(o('corrections.json'), fix); save(o('stats.json'), stats)

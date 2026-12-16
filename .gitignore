@@ -9,7 +9,4 @@ __pycache__/
 *.blend1
 
 # unapproved scripts stay off this public repository
-content/segments/thirty-days.json
-data/segments/thirty-days.json
-media/thirty-days.mp3
 .venv/

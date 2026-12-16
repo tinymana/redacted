@@ -70,7 +70,7 @@ def test_nothing_airs_without_approval_and_a_withdrawal_takes_it_down(room):
     i, j = two(room); n, _ = desk.claim(room[0], '40 lamps were delivered.', 'GREEN', [dict(doc=i, page=1, passage='Forty lamps were delivered on June 3'), dict(doc=j, page=1, passage='forty lamps signed for')]); desk.approve_claim(room[0], n, 'Test Editor'); air(room, i, n)
     on = lambda r: [x['id'] for x in r['items']]; r = desk.send(room[0], room[2]); assert 'lamps' not in on(r); desk.segment(room[2], 'lamps', True, 'Test Editor', room[0]); r = desk.send(room[0], room[2]); assert 'lamps' in on(r) and r['stats']['pages']['released'] == 2
     F = open(f'{room[2]}/data/files.json').read(); assert 'Forty lamps were delivered on' in F and 'paid in full by the treasurer' not in F     # only approved passages go public
-    r = desk.withdraw(room[0], room[2], i, 'Test Editor', 'The agency replaced this record.'); assert 'lamps' not in on(r) and 'stapler-file' in on(r) and r['stats']['naughty'][1]['released'] == 1; C = json.load(open(f'{room[2]}/data/corrections.json')); assert C['withdrawn'][0]['doc'] == i; assert i not in open(f'{room[2]}/data/files.json').read()
+    r = desk.withdraw(room[0], room[2], i, 'Test Editor', 'The agency replaced this record.'); assert 'lamps' not in on(r) and 'black-bars' in on(r) and r['stats']['naughty'][1]['released'] == 1; C = json.load(open(f'{room[2]}/data/corrections.json')); assert C['withdrawn'][0]['doc'] == i; assert i not in open(f'{room[2]}/data/files.json').read()
 def test_a_changed_script_must_be_recorded_again(room):
     p = f'{room[2]}/content/segments/colors.json'; s = json.load(open(p)); s['lines'].pop(); json.dump(s, open(p, 'w')); r = publish.publish(room[2]); assert 'colors' not in [x['id'] for x in r['items']]
 def test_source_watch_respects_robots_and_only_reads_one_page(room):
@@ -97,3 +97,7 @@ def test_opinions_are_labelled_follow_facts_and_never_name_people():
 def test_a_theory_is_always_answered():
     D, C = {'X': {}}, {'c': {'source': [{'doc': 'X'}]}}; F = {'who': 'V', 'text': 'Late.', 'claim': 'c'}; T = {'who': 'W', 'text': 'It was a signal.', 'theory': True}; chk = lambda lines: publish.check({'status': 'approved', 'lines': lines, 'disclaimer': 'x'}, D, C, set())
     assert chk([F, T, {'who': 'V', 'text': 'It was a dollar.'}]) == []; assert 'a theory goes unanswered' in chk([F, T]); assert chk([T, F]); assert chk([F, {**T, 'text': 'Pat Example did it.'}, F])
+def test_invented_records_are_public_only_while_a_practice_segment_airs(room):
+    ids = lambda: {d['id'] for d in json.load(open(f'{room[2]}/data/files.json', encoding='utf-8'))}
+    r = desk.send(room[0], room[2]); assert not any(i.startswith('DEMO') for i in ids()) and r['stats']['pages']['practice'] == 0 and not any('1988' in q for q in r['stats']['open_questions'])
+    p = f'{room[2]}/content/schedule.json'; s = json.load(open(p)); s['order'].append('stapler-file'); json.dump(s, open(p, 'w')); desk.send(room[0], room[2]); assert 'DEMO-001' in ids()

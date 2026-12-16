@@ -57,9 +57,9 @@ function board(c, doc, mark, stats) {
   const L = stats?.naughty || []; let y = 262, hit = null
   for (const r of L.slice(0, 7)) { const n = r.practice + r.released, on = r.id === mark
     if (on) { hit = [30, y - 62, PW - 60, 104]; c.fillStyle = '#b3121d40'; c.fillRect(...hit); c.fillStyle = '#b3121d'; c.fillRect(30, y - 62, 8, 104) }
-    c.fillStyle = n ? '#f2eadb' : '#f2eadb66'; c.font = '700 33px "Public Sans", sans-serif'; fit(c, r.label, 62, y, 610); c.font = '500 24px "Public Sans", sans-serif'; c.fillStyle = '#f2eadb99'; c.fillText(`${r.practice} practice, ${r.released} released`, 62, y + 33)
+    c.fillStyle = n ? '#f2eadb' : '#f2eadb66'; c.font = '700 33px "Public Sans", sans-serif'; fit(c, r.label, 62, y, 610); c.font = '500 24px "Public Sans", sans-serif'; c.fillStyle = '#f2eadb99'; c.fillText(r.practice ? `${r.practice} practice, ${r.released} released` : 'in pages read so far', 62, y + 33)
     c.textAlign = 'right'; c.font = '700 70px "Courier Prime", monospace'; c.fillStyle = n ? '#f2eadb' : '#f2eadb55'; c.fillText(n, PW - 62, y + 22); c.textAlign = 'left'; y += 122 }
-  const p = stats?.pages || { practice: 0, released: 0 }; c.fillStyle = '#ece5d8'; c.fillRect(0, PH - 128, PW, 128); c.fillStyle = '#131416'; c.font = '900 34px "Public Sans", sans-serif'; c.fillText('PAGES READ', 62, PH - 54); c.textAlign = 'right'; c.font = '700 34px "Courier Prime", monospace'; c.fillText(`${p.released.toLocaleString('en-US')} real  ${p.practice} practice`, PW - 62, PH - 54); c.textAlign = 'left'; return hit
+  const p = stats?.pages || { practice: 0, released: 0 }; c.fillStyle = '#ece5d8'; c.fillRect(0, PH - 128, PW, 128); c.fillStyle = '#131416'; c.font = '900 34px "Public Sans", sans-serif'; c.fillText('PAGES READ', 62, PH - 54); c.textAlign = 'right'; c.font = '700 34px "Courier Prime", monospace'; c.fillText(p.released.toLocaleString('en-US') + (p.practice ? `  +${p.practice} practice` : ''), PW - 62, PH - 54); c.textAlign = 'left'; return hit
 }
 /** What a screen shows when no record is up: the station card, or the evidence color being explained. */
 export function drawIdle(cv, badge, k = 1, stats = null) {

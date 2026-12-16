@@ -1,129 +1,122 @@
 {
- "title": "The Stapler File",
- "demo": true,
+ "title": "The release",
  "nodes": [
   {
-   "id": "sup",
-   "label": "Office of Supply",
-   "type": "organization",
+   "id": "con",
+   "label": "Congress",
+   "type": "institution",
    "x": 50,
-   "y": 14
+   "y": 12
   },
   {
-   "id": "ven",
-   "label": "Harlan & Pike Office Goods",
-   "type": "organization",
-   "x": 17,
+   "id": "law",
+   "label": "Public Law 119-38",
+   "type": "law",
+   "x": 18,
    "y": 30
   },
   {
-   "id": "rec",
-   "label": "Annex Receiving",
-   "type": "organization",
-   "x": 82,
-   "y": 32
+   "id": "doj",
+   "label": "Justice Department",
+   "type": "agency",
+   "x": 50,
+   "y": 48
   },
   {
-   "id": "tre",
-   "label": "County Treasurer",
-   "type": "organization",
-   "x": 18,
+   "id": "ct",
+   "label": "U.S. District Court",
+   "type": "court",
+   "x": 83,
+   "y": 30
+  },
+  {
+   "id": "ig",
+   "label": "Inspector General",
+   "type": "watchdog",
+   "x": 17,
    "y": 74
   },
   {
-   "id": "po",
-   "label": "Purchase order 4471",
-   "type": "record",
-   "x": 48,
-   "y": 46
+   "id": "lib",
+   "label": "3 million-plus pages",
+   "type": "release",
+   "x": 50,
+   "y": 84
   },
   {
-   "id": "r12",
-   "label": "Room 12",
-   "type": "place",
-   "x": 84,
-   "y": 76
-  },
-  {
-   "id": "pay",
-   "label": "Warrant cashed May 6",
-   "type": "event",
-   "x": 48,
-   "y": 82
+   "id": "fr",
+   "label": "Redaction notice",
+   "type": "notice",
+   "x": 83,
+   "y": 74
   }
  ],
  "links": [
   {
-   "from": "sup",
-   "to": "po",
-   "relation": "issued",
-   "doc": "DEMO-001",
+   "from": "con",
+   "to": "law",
+   "relation": "passed",
+   "doc": "SRC-LAW",
    "page": 1,
-   "passage": "PURCHASE ORDER No. 4471",
-   "date": "1987-03-03",
+   "passage": "November 19, 2025",
+   "date": "2025-11-19",
    "class": "GREEN",
-   "review": "approved",
-   "demo": true
+   "review": "approved"
   },
   {
-   "from": "po",
-   "to": "ven",
-   "relation": "names as vendor",
-   "doc": "DEMO-001",
+   "from": "law",
+   "to": "doj",
+   "relation": "gave 30 days to",
+   "doc": "SRC-LAW",
    "page": 1,
-   "passage": "Harlan & Pike Office Goods",
-   "date": "1987-03-03",
+   "passage": "30 days",
+   "date": "2025-11-19",
    "class": "GREEN",
-   "review": "approved",
-   "demo": true
+   "review": "approved"
   },
   {
-   "from": "po",
-   "to": "rec",
-   "relation": "received by",
-   "doc": "DEMO-002",
+   "from": "doj",
+   "to": "lib",
+   "relation": "posted",
+   "doc": "SRC-TIME",
    "page": 1,
-   "passage": "Staplers CARTONS 40",
-   "date": "1987-03-17",
-   "class": "GREEN",
-   "review": "approved",
-   "demo": true
-  },
-  {
-   "from": "tre",
-   "to": "pay",
-   "relation": "paid",
-   "doc": "DEMO-003",
-   "page": 2,
-   "passage": "87-1164 CASHED",
-   "date": "1987-05-06",
-   "class": "GREEN",
-   "review": "approved",
-   "demo": true
-  },
-  {
-   "from": "pay",
-   "to": "po",
-   "relation": "settles",
-   "doc": "DEMO-003",
-   "page": 1,
-   "passage": "PAYMENT VOUCHERS / P.O. 4471",
-   "date": "1987-04-30",
-   "class": "GREEN",
-   "review": "approved",
-   "demo": true
-  },
-  {
-   "from": "sup",
-   "to": "r12",
-   "relation": "stores staplers in",
-   "doc": "DEMO-004",
-   "page": 1,
-   "passage": "Hold the staplers in Room 12",
-   "date": "1987-06-09",
+   "passage": "3 million-plus pages",
+   "date": "2026-01-30",
    "class": "BLUE",
-   "review": "approved",
-   "demo": true
+   "review": "approved"
+  },
+  {
+   "from": "ct",
+   "to": "doj",
+   "relation": "ordered, on appeal",
+   "doc": "SRC-RULING",
+   "page": 1,
+   "passage": "Early ruling, under appeal",
+   "date": "2026-06-25",
+   "class": "ORANGE",
+   "review": "approved"
+  },
+  {
+   "from": "ig",
+   "to": "doj",
+   "relation": "is auditing",
+   "doc": "SRC-TIME",
+   "page": 1,
+   "passage": "Watchdog opens an audit",
+   "date": "2026-04-23",
+   "class": "BLUE",
+   "review": "approved"
+  },
+  {
+   "from": "doj",
+   "to": "fr",
+   "relation": "published",
+   "doc": "SRC-TIME",
+   "page": 1,
+   "passage": "Redaction notice published",
+   "date": "2026-08-27",
+   "class": "BLUE",
+   "review": "approved"
   }
  ]
 }

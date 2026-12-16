@@ -28,7 +28,7 @@ def test_draft_waits_then_one_approval_puts_it_on_air(room):
     i, j, f = setup(room); s = R.draft(room[0], room[2], f); st = room[0].execute('SELECT * FROM stories').fetchone(); assert st['status'] == 'ready', st['problems']; assert not os.path.exists(f'{room[2]}/content/segments/{s}.json')
     with pytest.raises(desk.No): R.approve(room[0], room[2], s, 'Test Editor', False)
     with pytest.raises(desk.No): R.approve(room[0], room[2], s, '', True)
-    R.approve(room[0], room[2], s, 'Test Editor', True); r = desk.send(room[0], room[2]); assert [h['why'] for h in r['held'] if h['id'] == s] == [['not recorded yet']]; assert r['stats']['pages'] == {'practice': 7, 'released': 2, 'cleared': 2}
+    R.approve(room[0], room[2], s, 'Test Editor', True); r = desk.send(room[0], room[2]); assert [h['why'] for h in r['held'] if h['id'] == s] == [['not recorded yet']]; assert r['stats']['pages'] == {'practice': 0, 'released': 2, 'cleared': 2}
 def test_a_claim_the_checker_rejects_blocks_the_draft(room):
     _, _, f = setup(room, check={'supported': False, 'names_private_person': False, 'problem': 'The page says May.'}); s = R.draft(room[0], room[2], f); st = room[0].execute('SELECT * FROM stories').fetchone(); assert st['status'] == 'blocked' and 'May' in st['problems']
     with pytest.raises(desk.No): R.approve(room[0], room[2], s, 'Test Editor', True)
