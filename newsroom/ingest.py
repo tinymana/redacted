@@ -11,7 +11,14 @@ import numpy as np, pymupdf
 from . import store
 OK_TYPES = {'.pdf', '.txt'}; MAX_TRIES = 3; UA = 'REDACTED-newsroom/1.0 (+https://www.watchredacted.com)'
 PREFIX = {'epstein': 'EF'}
-CODE = re.compile(r'\(b\)\s?\(\d\)(?:\s?\([A-F]\))?', re.I); BATES = re.compile(r'\b([A-Z]{3,6})[-_ ]?(\d{6,9})\b')
+CODE = re.compile(r'\(b\)\s?\(\d\)(?:\s?\([A-F]\))?', re.I); MARGIN = re.compile(r'(?<![\w-])b\s?([1-9])\s?([A-F])?(?:\s?-\s?\d+)?(?!\w)')          # the FBI prints its reasons in the margin as b6, b7C or b7E -2
+STAMP = re.compile(r'^\W*([A-Z]{3,6}|[A-Z]{3,12}[ _][A-Z]{3,12})[-_ ]?(\d{6,9})\W*$')
+def reasons(t): return ', '.join(sorted({re.sub(r'\s', '', c) for c in CODE.findall(t)} | {f'(b)({a})' + (f'({b})' if b else '') for a, b in MARGIN.findall(t)}))
+def stamp(t):
+    """The number stamped on a page: alone on one of its first or last lines. A number quoted in a sentence or a footnote is not one."""
+    L = [l.strip() for l in t.splitlines() if l.strip()]; m = [x for l in L[-3:] + L[:2] if (x := STAMP.match(l))]; return m[0][1] + m[0][2] if m else None
+READER = '2'                # raise this when the way pages are read changes, and everything is read again
+BATES = re.compile(r'\b([A-Z]{3,6})[-_ ]?(\d{6,9})\b')
 PRIVATE = {'social security number': re.compile(r'\b(?!000|666)\d{3}-\d{2}-\d{4}\b'), 'phone number': re.compile(r'(?<!\d)(?:\+?1[ .-]?)?\(?[2-9]\d{2}\)?[ .-]\d{3}[ .-]\d{4}(?!\d)'),
   'email address': re.compile(r'\b[\w.+-]+@(?!usdoj\.gov\b)[\w-]+\.[\w.-]+\b', re.I), 'payment card': re.compile(r'\b(?:\d[ -]?){13,16}\b'), 'date of birth': re.compile(r'\b(?:D\.?O\.?B\.?|date of birth|born on)\b', re.I),
   'street address': re.compile(r'\b\d{1,5}\s+(?:[NSEW]\.?\s+)?(?:[A-Z][\w.]+\s+){1,3}(?:Street|St|Avenue|Ave|Road|Rd|Drive|Dr|Lane|Ln|Boulevard|Blvd|Court|Ct|Way|Place|Pl)\b\.?'), 'passport or license': re.compile(r"\b(?:passport|driver'?s? licen[sc]e)\s*(?:no|number|#)", re.I), 'bank account': re.compile(r'\b(?:account|routing)\s*(?:no|number|#)\.?:?\s*\d{5,}', re.I)}
@@ -67,7 +74,7 @@ def read_page(page):
         except Exception as e: text, how = '', f'ocr unavailable: {e}'
     words = re.findall(r'\S+', text); real = sum(bool(re.fullmatch(r"[\"'(\[$#]*[A-Za-z0-9][\w'’&@./,:$%()-]*[.,;:)!?\]\"']*", w)) for w in words)
     photo = cover > .25 and len(re.findall(r'[A-Za-z]{3,}', text)) < 8
-    return {'text': text, 'method': how, 'bars': len(black), 'hidden': hidden, 'codes': ', '.join(sorted({re.sub(r'\s', '', c) for c in CODE.findall(text)})), 'bates': (lambda m: m and m[-1][0] + m[-1][1])(BATES.findall(text)) or None, 'photo': int(photo), 'legible': real / len(words) if words else 0}
+    return {'text': text, 'method': how, 'bars': sum(1 for a, t, b, z in black if a > 5 and t > 5 and b < pix.w / 2 - 5 and z < pix.h / 2 - 5), 'hidden': hidden, 'codes': reasons(text), 'bates': stamp(text), 'photo': int(photo), 'legible': real / len(words) if words else 0}
 norm = lambda s: re.sub(r'[^a-z0-9]+', ' ', s.lower()).strip()
 def shingles(t): w = norm(t).split(); return {zlib.crc32(' '.join(w[i:i + 6]).encode()) for i in range(max(1, len(w) - 5))} if len(w) > 5 else {zlib.crc32(' '.join(w).encode())}
 _M = np.random.default_rng(20261216).integers(1, 2 ** 32, size=(2, 32), dtype=np.uint64) | np.uint64(1)
@@ -102,22 +109,22 @@ def process(db, home, i):
     d = db.execute('SELECT * FROM docs WHERE id=?', (i,)).fetchone(); db.execute("UPDATE docs SET status='processing', attempts=attempts+1, error=NULL WHERE id=?", (i,)); db.commit(); p = os.path.join(home, 'files', i + os.path.splitext(d['filename'])[1].lower())
     try:
         if p.endswith('.txt'):
-            with open(p, encoding='utf-8', errors='replace') as f: P = [{'text': t.strip(), 'method': 'text', 'bars': 0, 'hidden': 0, 'codes': ', '.join(set(CODE.findall(t))), 'bates': None, 'photo': 0, 'legible': 1} for t in f.read().split('\f')]
+            with open(p, encoding='utf-8', errors='replace') as f: P = [{'text': t.strip(), 'method': 'text', 'bars': 0, 'hidden': 0, 'codes': reasons(t), 'bates': None, 'photo': 0, 'legible': 1} for t in f.read().split('\f')]
         else:
             with pymupdf.open(p) as pdf:
                 if pdf.needs_pass: raise ValueError('the file is password protected')
                 P = [read_page(x) for x in pdf]
         with db:
             for t in ('pages', 'findings', 'flags'): db.execute(f'DELETE FROM {t} WHERE doc=?', (i,))
-            locked = False; seq = []
+            locked = False; seq = []; coded = any(x['codes'] for x in P)          # if a record gives its reasons anywhere, a page whose reason we failed to read is our problem, not theirs
             for n, x in enumerate(P, 1):
                 db.execute('INSERT INTO pages(doc,n,text,method,bars,hidden,codes,bates,photo) VALUES(?,?,?,?,?,?,?,?,?)', (i, n, x['text'], x['method'], x['bars'], x['hidden'], x['codes'], x['bates'], x['photo']))
                 F = private(x['text']) + ([('mostly a picture', 1)] if x['photo'] else []) + ([('text was hidden under the page', x['hidden'])] if x['hidden'] else []) + ([(x['method'], 1)] if x['method'].startswith('ocr unav') else [])
                 for k, c in F: db.execute('INSERT INTO findings VALUES(?,?,?,?)', (i, n, k, str(c))); locked = True
-                if x['bars'] and not x['codes']: db.execute("INSERT INTO flags VALUES(?,?,'bars',?)", (i, n, f"{x['bars']} bars, no reason on the page"))
+                if x['bars'] and not coded: db.execute("INSERT INTO flags VALUES(?,?,'bars',?)", (i, n, f"{x['bars']} bars, no reason on the page"))
                 if not x['photo'] and x['method'] == 'ocr' and x['legible'] < .6: db.execute("INSERT INTO flags VALUES(?,?,'unreadable','')", (i, n))
-                if x['bates']: m = re.match(r'([A-Z]+)(\d+)', x['bates']); seq.append((n, m[1], int(m[2])))
-            for (a, pa, x), (b, pb, y) in zip(seq, seq[1:]):
+                if x['bates']: m = re.match(r'([A-Z _]+)(\d+)', x['bates']); seq.append((n, m[1], int(m[2])))
+            for (a, pa, x), (b, pb, y) in zip(seq, seq[1:]) if len(seq) > 2 and len(seq) >= .8 * len(P) else ():
                 if pa == pb and y - x > b - a: db.execute("INSERT INTO flags VALUES(?,?,'missing',?)", (i, b, f'{y - x - (b - a)} numbers skipped'))
             full = '\n'.join(x['text'] for x in P); th = hashlib.sha256(norm(full).encode()).hexdigest(); mine = shingles(full); family, dup = i, None
             db.execute('DELETE FROM bands WHERE doc=?', (i,)); db.execute('DELETE FROM words WHERE doc=?', (i,))
@@ -141,6 +148,9 @@ def process(db, home, i):
         with db: db.execute('UPDATE docs SET status=?, error=? WHERE id=?', (st, str(e)[:300], i)); store.log(db, 'newsroom', 'could not read', i, str(e)[:300])
         return st
 def recover(db):  # a crash mid-document puts it back in line
+    if store.get(db, 'reader', '1') != READER:                                  # only records nobody has ruled on yet are read again
+        with db: db.execute("UPDATE docs SET status='queued', attempts=0 WHERE status IN('review','quarantine') AND id NOT IN (SELECT item FROM log WHERE what='unlocked')")
+        store.put(db, 'reader', READER)
     with db: return db.execute("UPDATE docs SET status='queued' WHERE status='processing'").rowcount
 def run_queue(db, home, limit=10000):
     n = 0

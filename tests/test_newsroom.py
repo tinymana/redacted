@@ -102,3 +102,17 @@ def test_invented_records_are_public_only_while_a_practice_segment_airs(room):
     ids = lambda: {d['id'] for d in json.load(open(f'{room[2]}/data/files.json', encoding='utf-8'))}
     r = desk.send(room[0], room[2]); assert not any(i.startswith('DEMO') for i in ids()) and r['stats']['pages']['practice'] == 0 and not any('1988' in q for q in r['stats']['open_questions'])
     p = f'{room[2]}/content/schedule.json'; s = json.load(open(p)); s['order'].append('stapler-file'); json.dump(s, open(p, 'w')); desk.send(room[0], room[2]); assert 'DEMO-001' in ids()
+def test_the_naughty_list_is_fair(room):
+    assert ingest.reasons('b6 -1\nb7C -2 and b7E') == '(b)(6), (b)(7)(C), (b)(7)(E)' and ingest.reasons('(b)(6); web6 and b60') == '(b)(6)'
+    def doc(name, pages, bar=False):
+        d = pymupdf.open()
+        for L in pages:
+            g = d.new_page()
+            for k, l in enumerate(L): g.insert_text((60, 90 + 22 * k), l, fontsize=12)
+            if bar: g.draw_rect(pymupdf.Rect(200, 245, 330, 265), fill=(0, 0, 0))
+        p = str(room[3] / name); d.save(p); i, _ = bring(room, p); return [r['kind'] for r in room[0].execute('SELECT kind FROM flags WHERE doc=?', (i,))]
+    assert doc('fbi.pdf', [['Interview notes on office furniture', 'b7C -1'], ['Second page of notes about chairs', 'nothing in the margin here']], bar=True) == []
+    assert doc('report.pdf', [[f'A report page number {k} that cites a record in its footnote', f'See EFTA0000{k}500 at 3.'] for k in range(1, 6)]) == []
+    assert doc('set.pdf', [[f'Letter {n} about the shipping of lamps', f'EFTA{n:08d}'] for n in (101, 102, 105, 106)]) == ['missing']
+def test_everything_is_read_again_when_the_reader_improves(room):
+    i, d = bring(room, pdf(room[3] / 'a.pdf', [A])); ingest.recover(room[0]); assert ingest.run_queue(room[0], room[1]) == 1; ingest.recover(room[0]); assert ingest.run_queue(room[0], room[1]) == 0 and desk.stats(room[0])['pages'] == 1

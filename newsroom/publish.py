@@ -3,7 +3,7 @@
 Nothing reaches the air unless its segment is approved and every record behind it is approved and still public."""
 import glob, json, os, re, datetime
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-NAUGHTY = [('bars', 'Black bars, no reason on the page'), ('withdrawn', 'Files pulled after release'), ('unreadable', 'Scans nobody can read'), ('missing', 'Missing pages'),
+NAUGHTY = [('bars', 'Black bars, no reason on the page'), ('withdrawn', 'Files pulled after release'), ('unreadable', 'Scans our reader can\'t make out'), ('missing', 'Missing pages'),
            ('mail', 'Checks to the wrong address'), ('heading', 'Misleading column headings'), ('stapler', 'Staplers at large')]
 NAMED = re.compile(r"\b(?!Justice Department|Federal Register|White House|United States|Supreme Court|Walter Graves|Vivian Cross)[A-Z][a-z]+\s+(?:[A-Z]\.\s+)?[A-Z][a-z]+\b")
 FOOD = ['pizza', 'coffee', 'sandwich', 'burger', 'pasta', 'ice cream', 'salad', 'chicken', 'steak', 'sushi', 'cake', 'hot dog']
