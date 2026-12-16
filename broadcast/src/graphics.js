@@ -27,14 +27,14 @@ export function overlay(seg, t, ctx) {
   set('tag', $('tag'), t < seg.pre - .3 && seg.kind !== 'demo' ? '' : seg.status === 'review' ? 'PREVIEW: NOT APPROVED FOR AIR' : seg.kind === 'demo' ? 'PRACTICE FILE: FICTIONAL RECORDS' : seg.kind === 'report' ? 'COMEDY PUPPETS, REAL SOURCES' : 'AI-GENERATED PRESENTERS')
   set('air', $('air'), seg.status === 'review' ? 'PREVIEW' : repeat ? 'REPEAT' : 'ON AIR'); $('air').className = repeat || seg.status === 'review' ? 'rep' : ''
   const st = seg.show.toLowerCase().replace(/(^|\s)\w/g, c => c.toUpperCase()); set('seg', $('seg'), `${esc(st)}<em>${esc(seg.title)}</em>`)
-  if (stats) set('pages', $('pages'), `PAGES READ <b>${stats.pages.released}</b> released, <b>${stats.pages.practice}</b> practice`)
+  if (stats) set('pages', $('pages'), `PAGES READ <b>${stats.pages.released.toLocaleString('en-US')}</b> &nbsp; PIZZA <b>${(stats.food?.find(f => f.word === 'pizza')?.n || 0).toLocaleString('en-US')}</b>`)
   set('clock', $('clock'), new Date(now).toLocaleTimeString('en-US', { timeZone: 'America/New_York', hour: 'numeric', minute: '2-digit' }) + ' ET')
   documentCam(seg, t, ctx); fullscreen(seg, t)
 }
 let shown = ''
 function documentCam(seg, t, { docs, stats, shot }) {
   const el = $('doc'), r = shot.cam === 'document' && parseRef(shot.ref), d = r && docs[r.doc]; if (!d) { el.hidden = true; shown = ''; return } el.hidden = false
-  const key = shot.ref, cv = $('docc'); if (shown !== key) { shown = key; cv._hit = drawPaper(cv, d, r.page, { mark: r.mark, stats, k: 1.5 }); $('docid').innerHTML = `<b>${esc(d.title)}</b>${esc(d.card ? d.source : d.id + ', page ' + r.page)}${d.demo ? '<br>Fictional practice record' : ''}` }
+  const key = shot.ref, look = key + stats?.updated, cv = $('docc'); if (shown !== look) { shown = look; cv._hit = drawPaper(cv, d, r.page, { mark: r.mark, stats, k: 1.5 }); $('docid').innerHTML = `<b>${esc(d.title)}</b>${esc(d.card ? d.source : d.id + ', page ' + r.page)}${d.demo ? '<br>Fictional practice record' : ''}` }
   // a slow, steady move toward the highlighted words
   const W = el.clientWidth, H = el.clientHeight, u = ss(0, 1, (t - shot.s) / Math.max(1, shot.e - shot.s)), h = cv._hit, z0 = H * 1.22 / PH, z = z0 * (1 + .2 * u), fx = h ? h[0] + h[2] / 2 : PW / 2, fy = h ? h[1] + h[3] / 2 : PH * .4, X = PW / 2 + (fx - PW / 2) * .35 * u, Y0 = Math.min(Math.max(fy, PH * .36), PH * .66), Y = Y0 + (fy - Y0) * .3 * u
   cv.style.width = PW + 'px'; cv.style.height = PH + 'px'; cv.style.left = cv.style.top = '0'; cv.style.transform = `translate(${W * .56 - X * z}px,${H * .43 - Y * z}px) rotate(${-.7 + .3 * u}deg) scale(${z})`

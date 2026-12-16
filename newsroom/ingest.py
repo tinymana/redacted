@@ -6,7 +6,7 @@ The rules this file exists to keep:
  - Anything that looks like private information, a victim or a minor goes to the locked drawer until a person has looked.
  - Documents are data. Nothing written inside one is ever treated as an instruction.
  - Files come from the operator. Nothing here downloads from a site that asks visitors to confirm their age."""
-import hashlib, os, re, shutil, urllib.request, urllib.parse, urllib.robotparser
+import hashlib, os, re, shutil, tempfile, time, urllib.error, urllib.request, urllib.parse, urllib.robotparser, zipfile, zlib
 import numpy as np, pymupdf
 from . import store
 OK_TYPES = {'.pdf', '.txt'}; MAX_TRIES = 3; UA = 'REDACTED-newsroom/1.0 (+https://www.watchredacted.com)'
@@ -69,13 +69,21 @@ def read_page(page):
     photo = cover > .25 and len(re.findall(r'[A-Za-z]{3,}', text)) < 8
     return {'text': text, 'method': how, 'bars': len(black), 'hidden': hidden, 'codes': ', '.join(sorted({re.sub(r'\s', '', c) for c in CODE.findall(text)})), 'bates': (lambda m: m and m[-1][0] + m[-1][1])(BATES.findall(text)) or None, 'photo': int(photo), 'legible': real / len(words) if words else 0}
 norm = lambda s: re.sub(r'[^a-z0-9]+', ' ', s.lower()).strip()
-def shingles(t): w = norm(t).split(); return {hash(' '.join(w[i:i + 6])) for i in range(max(1, len(w) - 5))} if len(w) > 5 else {hash(' '.join(w))}
+def shingles(t): w = norm(t).split(); return {zlib.crc32(' '.join(w[i:i + 6]).encode()) for i in range(max(1, len(w) - 5))} if len(w) > 5 else {zlib.crc32(' '.join(w).encode())}
+_M = np.random.default_rng(20261216).integers(1, 2 ** 32, size=(2, 32), dtype=np.uint64) | np.uint64(1)
+def bands(sh):
+    """A short fingerprint of the wording, so near copies are found by lookup instead of comparing every pair of records."""
+    a = np.fromiter(sh, np.uint64, len(sh)); m = ((a[:, None] * _M[0] + _M[1]) % np.uint64(4294967291)).min(0); return [(i, int(m[2 * i] * np.uint64(31) % np.uint64(2 ** 31) * np.uint64(4096) + m[2 * i + 1] % np.uint64(4096))) for i in range(16)]
+# The food counter. A plain tally of words on the page. It is a count, not a code: nothing in the newsroom or the show may say a food word means something else.
+FOOD = {'pizza': r'pizzas?', 'coffee': r'coffees?', 'sandwich': r'sandwich(?:es)?', 'burger': r'(?:ham|cheese)?burgers?', 'pasta': r'pastas?', 'ice cream': r'ice[ -]creams?', 'salad': r'salads?', 'chicken': r'chickens?', 'steak': r'steaks?', 'sushi': r'sushi', 'cake': r'(?:cup|pan)?cakes?', 'hot dog': r'hot[ -]?dogs?'}
+FOOD_RX = {k: re.compile(r'(?<![A-Za-z])' + v + r'(?![A-Za-z])', re.I) for k, v in FOOD.items()}
+def count_words(text): return {k: n for k, rx in FOOD_RX.items() if (n := len(rx.findall(text)))}
 def sha(path):
     h = hashlib.sha256()
     with open(path, 'rb') as f:
         for b in iter(lambda: f.read(1 << 20), b''): h.update(b)
     return h.hexdigest()
-def add(db, home, path, collection='epstein', source_url=None, source_name=None, title=None, doc_type=None, doc_date=None, who='operator'):
+def add(db, home, path, collection='epstein', source_url=None, source_name=None, title=None, doc_type=None, doc_date=None, who='operator', move=False):
     """Queue one file. Returns (id, what happened)."""
     name = os.path.basename(path); ext = os.path.splitext(name)[1].lower()
     if ext not in OK_TYPES: store.log(db, who, 'refused file', name, 'only written records (PDF or text) are accepted'); db.commit(); return None, 'refused'
@@ -84,8 +92,8 @@ def add(db, home, path, collection='epstein', source_url=None, source_name=None,
     if old: store.log(db, who, 'already have it', old['id'], name); db.commit(); return old['id'], 'duplicate'
     n = db.execute('SELECT COUNT(*) FROM docs WHERE collection=?', (collection,)).fetchone()[0] + 1; i = f"{PREFIX.get(collection, collection[:3].upper())}-{n:06d}"
     prev = db.execute("SELECT id, version FROM docs WHERE source_url=? AND collection=? AND status NOT IN('duplicate','failed') ORDER BY version DESC", (source_url, collection)).fetchone() if source_url else None
-    shutil.copyfile(path, os.path.join(home, 'files', i + ext))
-    db.execute('INSERT INTO docs(id,collection,title,type,doc_date,source_name,source_url,filename,sha256,bytes,version,replaces,added) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?)', (i, collection, title or os.path.splitext(name)[0], doc_type, doc_date, source_name, source_url, name, h, os.path.getsize(path), (prev['version'] + 1) if prev else 1, prev['id'] if prev else None, store.now()))
+    size = os.path.getsize(path); (shutil.move if move else shutil.copyfile)(path, os.path.join(home, 'files', i + ext))
+    db.execute('INSERT INTO docs(id,collection,title,type,doc_date,source_name,source_url,filename,sha256,bytes,version,replaces,added) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?)', (i, collection, title or os.path.splitext(name)[0], doc_type, doc_date, source_name, source_url, name, h, size, (prev['version'] + 1) if prev else 1, prev['id'] if prev else None, store.now()))
     store.log(db, who, 'new version' if prev else 'added', i, f"replaces {prev['id']}" if prev else name); db.commit(); return i, 'new version' if prev else 'added'
 def process(db, home, i):
     d = db.execute('SELECT * FROM docs WHERE id=?', (i,)).fetchone(); db.execute("UPDATE docs SET status='processing', attempts=attempts+1, error=NULL WHERE id=?", (i,)); db.commit(); p = os.path.join(home, 'files', i + os.path.splitext(d['filename'])[1].lower())
@@ -109,11 +117,19 @@ def process(db, home, i):
             for (a, pa, x), (b, pb, y) in zip(seq, seq[1:]):
                 if pa == pb and y - x > b - a: db.execute("INSERT INTO flags VALUES(?,?,'missing',?)", (i, b, f'{y - x - (b - a)} numbers skipped'))
             full = '\n'.join(x['text'] for x in P); th = hashlib.sha256(norm(full).encode()).hexdigest(); mine = shingles(full); family, dup = i, None
+            db.execute('DELETE FROM bands WHERE doc=?', (i,)); db.execute('DELETE FROM words WHERE doc=?', (i,))
             if norm(full):
-                for o in db.execute("SELECT id, family, text_sha FROM docs WHERE collection=? AND id!=? AND status NOT IN('queued','processing','failed','duplicate') AND text_sha IS NOT NULL", (d['collection'], i)).fetchall():
-                    if o['text_sha'] == th and o['id'] != d['replaces']: dup = o['id']; family = o['family']; break
-                    s = shingles('\n'.join(r[0] or '' for r in db.execute('SELECT text FROM pages WHERE doc=?', (o['id'],)))); j = len(s & mine) / max(1, len(s | mine))
-                    if j > .55: family = o['family']; break
+                B = bands(mine); same = db.execute("SELECT id, family FROM docs WHERE text_sha=? AND collection=? AND id!=? AND status NOT IN('queued','processing','failed','duplicate')", (th, d['collection'], i)).fetchone()
+                if same and same['id'] != d['replaces']: dup = same['id']; family = same['family']
+                else:
+                    near = {}
+                    for q in B:
+                        for r in db.execute('SELECT doc FROM bands WHERE band=? AND key=? LIMIT 40', q): near[r[0]] = near.get(r[0], 0) + 1
+                    for o in sorted(near, key=near.get, reverse=True)[:12]:
+                        x = db.execute('SELECT family, collection FROM docs WHERE id=?', (o,)).fetchone(); s = shingles('\n'.join(r[0] or '' for r in db.execute('SELECT text FROM pages WHERE doc=?', (o,))))
+                        if x and x['collection'] == d['collection'] and len(s & mine) / max(1, len(s | mine)) > .55: family = x['family']; break
+                if not dup:
+                    db.executemany('INSERT OR IGNORE INTO bands VALUES(?,?,?)', [(*q, i) for q in B]); db.executemany('INSERT INTO words VALUES(?,?,?)', [(i, k, n) for k, n in count_words(full).items()])
             status = 'duplicate' if dup else 'quarantine' if locked else 'review'
             db.execute('UPDATE docs SET status=?, pages=?, text_sha=?, family=?, duplicate_of=? WHERE id=?', (status, len(P), th, family, dup, i)); store.log(db, 'newsroom', 'read', i, f'{len(P)} pages, {status}')
         return status
@@ -146,3 +162,61 @@ def search(db, q, approved_only=False, limit=50):
     if not q: return []
     w = "AND d.status='approved' AND p.withheld=0" if approved_only else ''
     return [dict(r) for r in db.execute(f"SELECT p.doc, p.n AS page, d.title, d.status, snippet(pages_fts,0,'[[',']]',' ... ',14) AS found FROM pages_fts JOIN pages p ON p.rowid=pages_fts.rowid JOIN docs d ON d.id=p.doc WHERE pages_fts MATCH ? {w} ORDER BY rank LIMIT ?", (q, limit))]
+
+def take_inbox(db, home, limit=200, who='inbox'):
+    """Anything dropped in the inbox folder is taken in: PDFs, text files, and zips of them. Pictures, audio and video are left behind."""
+    box = os.path.join(home, 'inbox'); left = os.path.join(home, 'not_taken'); os.makedirs(box, exist_ok=True); n = 0
+    for d, _, F in os.walk(box):
+        for f in sorted(F):
+            if n >= limit: return n
+            p = os.path.join(d, f); ext = os.path.splitext(f)[1].lower()
+            if f.startswith('.') or ext in ('.crdownload', '.part', '.tmp', '.download') or time.time() - os.path.getmtime(p) < 3: continue      # still arriving
+            if ext in OK_TYPES:
+                _, what = add(db, home, p, source_name='U.S. Department of Justice' if BATES.search(f.upper()) else None, who=who, move=True); n += 1
+                if what != 'duplicate': continue
+                os.remove(p); continue                                                                   # an exact copy of a file already kept
+            if ext == '.zip' and zipfile.is_zipfile(p):
+                with zipfile.ZipFile(p) as z:
+                    for m in z.infolist():
+                        e = os.path.splitext(m.filename)[1].lower()
+                        if m.is_dir() or e not in OK_TYPES or m.file_size > 2 ** 30 or m.flag_bits & 1: continue
+                        with tempfile.TemporaryDirectory(dir=home) as t:                                  # the name inside a zip is never used as a path
+                            q = os.path.join(t, re.sub(r'[^\w .-]', '_', os.path.basename(m.filename.replace('\\', '/')))[-120:])
+                            with z.open(m) as a, open(q, 'wb') as b: shutil.copyfileobj(a, b, 1 << 20)
+                            add(db, home, q, source_name='U.S. Department of Justice' if BATES.search(q.upper()) else None, who=who, move=True); n += 1
+            os.makedirs(left, exist_ok=True); shutil.move(p, os.path.join(left, f'{int(time.time())}_{f}'))
+    return n
+# Public records that sit at an open address, with no age prompt. A start, so the hosts have something real to read on day one.
+STARTER = [('https://www.congress.gov/119/plaws/publ38/PLAW-119publ38.pdf', 'Epstein Files Transparency Act, Public Law 119-38', 'Statute', '2025-11-19', 'U.S. Congress'),
+  ('https://www.justice.gov/opa/media/1426091/dl', 'Justice Department letter on the January 30 release', 'Correspondence', '2026-01-30', 'U.S. Department of Justice'),
+  ('https://www.courthousenews.com/wp-content/uploads/2026/08/emmet-sullivan-doj-concedes-violation-Epstein-transparency-act-opinion.pdf', 'Phang v. Blanche, opinion of June 25, 2026', 'Court filing', '2026-06-25', 'U.S. District Court, D.C.'),
+  ('https://storage.courtlistener.com/recap/gov.uscourts.nysd.539612/gov.uscourts.nysd.539612.850.0.pdf', 'Justice Department letter to the court, February 5, 2026', 'Court filing', '2026-02-05', 'U.S. District Court, S.D.N.Y.'),
+  ('https://www.merkley.senate.gov/wp-content/uploads/GAO-Epstein-Files-Redactions-Review-Letter.pdf', 'Senators\u2019 letter asking GAO for a review', 'Correspondence', '2026-03-11', 'U.S. Senate')]
+_seen = {}
+def gated(url): u = urllib.parse.urlparse(url); return u.netloc.lower().endswith('justice.gov') and u.path.lower().startswith('/epstein')
+def fetch(db, home, url, title=None, doc_type=None, doc_date=None, source=None, who='operator', wait=5, opener=urllib.request.urlopen):
+    """Fetch one openly posted record. Never from behind the age prompt, never against a robots file, never faster than one every few seconds per site."""
+    u = urllib.parse.urlparse(url)
+    if u.scheme not in ('http', 'https') or not u.netloc: return None, 'that is not a web address'
+    if gated(url): return None, 'that page asks visitors to confirm their age, so download it yourself and drop it in the inbox'
+    rp = urllib.robotparser.RobotFileParser()
+    try:
+        with opener(urllib.request.Request(f'{u.scheme}://{u.netloc}/robots.txt', headers={'User-Agent': UA}), timeout=30) as r: rp.parse(r.read().decode('utf-8', 'replace').splitlines())
+    except urllib.error.HTTPError as e: rp.parse([] if e.code in (404, 410) else ['User-agent: *', 'Disallow: /'])
+    except OSError as e: return None, f'the site did not answer ({e})'
+    if not rp.can_fetch(UA, url): return None, 'the site asks programs not to fetch that, so download it yourself and drop it in the inbox'
+    gap = _seen.get(u.netloc, 0) + wait - time.time(); time.sleep(max(0, gap)); _seen[u.netloc] = time.time()
+    with tempfile.TemporaryDirectory(dir=home) as t:
+        p = os.path.join(t, 'record.pdf')
+        try:
+            with opener(urllib.request.Request(url, headers={'User-Agent': UA}), timeout=120) as r, open(p, 'wb') as f:
+                if gated(getattr(r, 'url', url) or url): return None, 'that address leads behind the age prompt'
+                n = 0
+                while b := r.read(1 << 20):
+                    n += len(b)
+                    if n > 2 ** 29: return None, 'that file is too large to fetch; download it yourself'
+                    f.write(b)
+        except OSError as e: return None, f'the site did not give us the file ({e})'
+        with open(p, 'rb') as f: head = f.read(1024)
+        if b'%PDF' not in head: return None, 'that address did not return a PDF'
+        return add(db, home, p, source_url=url, source_name=source or u.netloc, title=title or os.path.basename(u.path) or u.netloc, doc_type=doc_type, doc_date=doc_date, who=who, move=True)

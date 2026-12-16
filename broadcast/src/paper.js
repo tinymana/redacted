@@ -12,6 +12,7 @@ export function drawPaper(cv, doc, page, { mark = null, sealed = false, stats = 
   cv.width = PW * k; cv.height = PH * k; const c = cv.getContext('2d'); c.setTransform(k, 0, 0, k, 0, 0)
   const card = !!doc?.card, seed = [...(doc?.id || 'x')].reduce((a, b) => a + b.charCodeAt(0), page)
   if (sealed) return folder(c)
+  if (doc.id === 'BOARD-WORDS') { tally(cv, stats || { pages: { released: 0 }, food: [] }, k); return null }
   if (doc.board) return board(c, doc, mark, stats)
   c.fillStyle = card ? '#e6e1d6' : '#e9e0c9'; c.fillRect(0, 0, PW, PH)
   const g = c.createRadialGradient(PW * .45, PH * .4, 200, PW / 2, PH / 2, 820); g.addColorStop(0, '#fff6'); g.addColorStop(1, '#7a5a2a2e'); c.fillStyle = g; c.fillRect(0, 0, PW, PH); texture(c, PW, PH, seed)
@@ -58,13 +59,23 @@ function board(c, doc, mark, stats) {
     if (on) { hit = [30, y - 62, PW - 60, 104]; c.fillStyle = '#b3121d40'; c.fillRect(...hit); c.fillStyle = '#b3121d'; c.fillRect(30, y - 62, 8, 104) }
     c.fillStyle = n ? '#f2eadb' : '#f2eadb66'; c.font = '700 33px "Public Sans", sans-serif'; fit(c, r.label, 62, y, 610); c.font = '500 24px "Public Sans", sans-serif'; c.fillStyle = '#f2eadb99'; c.fillText(`${r.practice} practice, ${r.released} released`, 62, y + 33)
     c.textAlign = 'right'; c.font = '700 70px "Courier Prime", monospace'; c.fillStyle = n ? '#f2eadb' : '#f2eadb55'; c.fillText(n, PW - 62, y + 22); c.textAlign = 'left'; y += 122 }
-  const p = stats?.pages || { practice: 0, released: 0 }; c.fillStyle = '#ece5d8'; c.fillRect(0, PH - 128, PW, 128); c.fillStyle = '#131416'; c.font = '900 34px "Public Sans", sans-serif'; c.fillText('PAGES READ', 62, PH - 54); c.textAlign = 'right'; c.font = '700 34px "Courier Prime", monospace'; c.fillText(`${p.practice} practice  ${p.released} released`, PW - 62, PH - 54); c.textAlign = 'left'; return hit
+  const p = stats?.pages || { practice: 0, released: 0 }; c.fillStyle = '#ece5d8'; c.fillRect(0, PH - 128, PW, 128); c.fillStyle = '#131416'; c.font = '900 34px "Public Sans", sans-serif'; c.fillText('PAGES READ', 62, PH - 54); c.textAlign = 'right'; c.font = '700 34px "Courier Prime", monospace'; c.fillText(`${p.released.toLocaleString('en-US')} real  ${p.practice} practice`, PW - 62, PH - 54); c.textAlign = 'left'; return hit
 }
 /** What a screen shows when no record is up: the station card, or the evidence color being explained. */
-export function drawIdle(cv, badge, k = 1) {
+export function drawIdle(cv, badge, k = 1, stats = null) {
+  if (!badge && stats?.food) return tally(cv, stats, k)
   cv.width = PW * k; cv.height = PH * k; const c = cv.getContext('2d'); c.setTransform(k, 0, 0, k, 0, 0); c.fillStyle = '#0d1013'; c.fillRect(0, 0, PW, PH); c.textAlign = 'center'
   if (badge) { c.fillStyle = badge[1]; c.fillRect(90, 300, PW - 180, 420); c.fillStyle = '#0d1013'; c.font = '900 76px "Public Sans", sans-serif'; const w = badge[0].split(' '), L = w.length > 2 ? [w[0] + ' ' + w[1], w.slice(2).join(' ')] : w; L.forEach((s, i) => fitMid(c, s, PW / 2, 500 + i * 92, PW - 240)) }
   else { c.strokeStyle = '#2b3036'; c.lineWidth = 3; for (let i = 0; i < 9; i++) { const y = 150 + i * 46, w = 300 + i * 137 % 340; if (i % 4 === 1) { c.fillStyle = '#23272c'; c.fillRect(110, y - 12, w, 24) } else { c.beginPath(); c.moveTo(110, y); c.lineTo(110 + w, y); c.stroke() } } c.fillStyle = '#ece5d8'; c.font = '900 98px "Public Sans", sans-serif'; c.fillText('REDACTED', PW / 2, 760); c.fillStyle = '#b3121d'; c.fillRect(120, 712, PW - 240, 20); c.fillStyle = '#8f8b83'; c.font = '400 34px "Courier Prime", monospace'; c.fillText('NO RECORD ON SCREEN', PW / 2, 850) }
   c.textAlign = 'left'
 }
 function fitMid(c, s, x, y, w) { const m = c.measureText(s).width; c.save(); c.translate(x, y); if (m > w) c.scale(w / m, 1); c.fillText(s, 0, 0); c.restore() }
+/** The running counters: pages read, and food words found on them. A count, not a code. */
+function tally(cv, st, k) {
+  cv.width = PW * k; cv.height = PH * k; const c = cv.getContext('2d'); c.setTransform(k, 0, 0, k, 0, 0); c.fillStyle = '#0d1013'; c.fillRect(0, 0, PW, PH)
+  const F = [...st.food], pz = F.find(f => f.word === 'pizza')?.n || 0, rest = F.filter(f => f.word !== 'pizza').sort((a, b) => b.n - a.n).slice(0, 6), f = n => n.toLocaleString('en-US')
+  c.fillStyle = '#b3121d'; c.fillRect(0, 0, PW, 128); c.fillStyle = '#f2eadb'; c.font = '900 56px "Public Sans", sans-serif'; c.fillText('THE WORD COUNT', 60, 84)
+  c.textAlign = 'center'; c.font = '700 270px "Courier Prime", monospace'; c.save(); const w = c.measureText(f(pz)).width; c.translate(PW / 2, 420); if (w > PW - 100) c.scale((PW - 100) / w, 1); c.fillText(f(pz), 0, 0); c.restore(); c.font = '900 66px "Public Sans", sans-serif'; c.fillText('PIZZA', PW / 2, 510)
+  let y = 618; for (const r of rest) { c.textAlign = 'left'; c.fillStyle = '#f2eadbcc'; c.font = '700 38px "Public Sans", sans-serif'; c.fillText(r.word[0].toUpperCase() + r.word.slice(1), 90, y); c.textAlign = 'right'; c.font = '700 44px "Courier Prime", monospace'; c.fillText(f(r.n), PW - 90, y); y += 64 }
+  c.fillStyle = '#ece5d8'; c.fillRect(0, PH - 176, PW, 176); c.fillStyle = '#131416'; c.textAlign = 'left'; c.font = '900 38px "Public Sans", sans-serif'; c.fillText('PAGES READ', 60, PH - 104); c.textAlign = 'right'; c.font = '700 50px "Courier Prime", monospace'; c.fillText(f(st.pages.released), PW - 60, PH - 102); c.textAlign = 'left'; c.font = '500 30px "Public Sans", sans-serif'; c.fillText('A count of words on the page. Not a code.', 60, PH - 46)
+}

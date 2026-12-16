@@ -3,12 +3,13 @@
    python tools/voice.py --engine eleven   [segment ids]     ElevenLabs (ELEVENLABS_API_KEY, WALTER_VOICE_ID, VIVIAN_VOICE_ID)
    python tools/voice.py --engine takes    [segment ids]     the ElevenLabs takes already saved in takes/ (free)
 Every line is cached, so nothing is paid for twice. Only segments marked approved go into the rundown."""
-import argparse, glob, hashlib, json, os, subprocess, sys, urllib.request
+import argparse, glob, hashlib, json, os, shutil, subprocess, sys, urllib.request
 import numpy as np, soundfile as sf
 from scipy.signal import resample_poly, butter, sosfilt
 sys.path.insert(0, os.path.dirname(__file__)); import sound as S
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); os.chdir(ROOT)
-SR = S.SR; FPS = 50
+SR = S.SR; FPS = 50; FF = shutil.which('ffmpeg')
+if not FF: import imageio_ffmpeg; FF = imageio_ffmpeg.get_ffmpeg_exe()
 ap = argparse.ArgumentParser(); ap.add_argument('--engine', default='kokoro', choices=['kokoro', 'eleven', 'takes']); ap.add_argument('ids', nargs='*'); A = ap.parse_args()
 def to44(a, sr):
     a = np.asarray(a, np.float64); a = a.mean(1) if a.ndim > 1 else a
@@ -26,7 +27,9 @@ def kokoro(who, text, mood):
 def post(url, body, head={}):
     r = urllib.request.Request(url, json.dumps(body).encode(), {'Content-Type': 'application/json', **head})
     with urllib.request.urlopen(r, timeout=180) as f: return f.read()
+TAG = {'excited': '[excited] ', 'alarm': '[startled] ', 'grave': '[gravely] ', 'deflate': '[deflated] ', 'dry': '[deadpan] ', 'firm': '[firmly] ', 'soft': '[softly] ', 'sheepish': '[sheepish] ', 'proud': '[proudly] '}
 def eleven(who, text, mood):
+    text = TAG.get(mood, '[conversational] ' if who == 'W' else '[calmly] ') + text
     v = os.environ[{'W': 'WALTER_VOICE_ID', 'V': 'VIVIAN_VOICE_ID'}[who]]
     raw = post(f'https://api.elevenlabs.io/v1/text-to-speech/{v}?output_format=pcm_24000', {'text': text, 'model_id': os.environ.get('ELEVEN_MODEL', 'eleven_v4')}, {'xi-api-key': os.environ['ELEVENLABS_API_KEY']})
     return np.frombuffer(raw, '<i2') / 32768, 24000
@@ -59,7 +62,7 @@ def mouth(track):
     return ''.join('0123456789abcdefghijklmnopqrstuvwxyz'[int(round(min(1, x) * 35))] for x in o)
 def encode(b, path):
     os.makedirs(os.path.dirname(path), exist_ok=True); tmp = 'cache/tmp.wav'; sf.write(tmp, np.clip(b, -1, 1), SR, subtype='PCM_16')
-    subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', '-i', tmp, '-af', 'loudnorm=I=-16:TP=-1.5:LRA=11', '-ar', '44100', '-c:a', 'libmp3lame', '-b:a', '96k', path], check=True); os.remove(tmp)
+    subprocess.run([FF, '-y', '-loglevel', 'error', '-i', tmp, '-af', 'loudnorm=I=-16:TP=-1.5:LRA=11', '-ar', '44100', '-c:a', 'libmp3lame', '-b:a', '96k', path], check=True); os.remove(tmp)
 CARD = 4.0
 def build(seg, idx):
     pre = 12.6 if seg['id'] == 'open' else CARD + .5
@@ -77,9 +80,9 @@ def build(seg, idx):
         if o.get('claim') or o.get('badge'): S.put(b, o['s'] + .35, S.thunk(.16), .2)
     encode(b, f'media/{seg["id"]}.mp3')
     d = {k: v for k, v in seg.items() if k != 'lines'}; d.update(pre=pre, dur=dur, voice={'kokoro': 'scratch', 'eleven': 'elevenlabs', 'takes': 'elevenlabs'}[A.engine], lines=out, mouth={w: mouth(tr[w][:int(dur * SR)]) for w in 'WV'})
-    os.makedirs('data/segments', exist_ok=True); json.dump(d, open(f'data/segments/{seg["id"]}.json', 'w'), ensure_ascii=False, separators=(',', ':')); print(seg['id'], dur, 's', flush=True)
-ORDER = json.load(open('content/schedule.json'))['order']
-segs = {os.path.basename(p)[:-5]: json.load(open(p)) for p in glob.glob('content/segments/*.json')}
+    os.makedirs('data/segments', exist_ok=True); json.dump(d, open(f'data/segments/{seg["id"]}.json', 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':')); print(seg['id'], dur, 's', flush=True)
+ORDER = json.load(open('content/schedule.json', encoding='utf-8'))['order']
+segs = {os.path.basename(p)[:-5]: json.load(open(p, encoding='utf-8')) for p in glob.glob('content/segments/*.json')}
 os.makedirs('cache', exist_ok=True)
 for i in (A.ids or list(segs)):
     if i != 'ident': build(segs[i], ORDER.index(i) if i in ORDER else 6)

@@ -1,0 +1,23 @@
+{
+ "id": "word-count",
+ "show": "THE WORD COUNT",
+ "title": "A Count, Not a Code",
+ "kind": "explainer",
+ "status": "approved",
+ "documents": [],
+ "lines": [
+  {"who": "W", "text": "We have a new board.", "look": "cam", "act": "lean", "mood": "excited", "a": "BOARD-WORDS:1"},
+  {"who": "V", "text": "It counts food words. One page, one look, and the number goes up.", "look": "cam", "mood": "firm", "a": "BOARD-WORDS:1", "full": "a"},
+  {"who": "W", "text": "Every time a page says pizza, pizza goes up by one.", "look": "a", "act": "point_a", "mood": "excited"},
+  {"who": "V", "text": "And coffee. And sandwich. Twelve words in all.", "look": "desk", "act": "write"},
+  {"who": "W", "text": "Vivian. Can I just ask.", "look": "partner", "act": "lean", "mood": "soft", "gap": 0.5},
+  {"who": "V", "text": "It's a count. It's not a code.", "look": "partner", "act": "turn", "mood": "firm"},
+  {"who": "W", "text": "I didn't say anything.", "look": "desk", "mood": "sheepish", "gap": 0.4},
+  {"who": "V", "text": "You picked up the string.", "look": "partner", "mood": "dry"},
+  {"who": "W", "text": "I'm putting down the string.", "look": "desk", "mood": "deflate", "gap": 0.5},
+  {"who": "V", "text": "People order lunch. If a page ever shows more than lunch, we'll show you the page.", "look": "cam", "mood": "firm"},
+  {"who": "W", "text": "So what does the number tell us?", "look": "partner"},
+  {"who": "V", "text": "How many times somebody typed it.", "look": "cam", "mood": "dry", "gap": 0.4},
+  {"who": "W", "text": "I'm hungry.", "look": "cam", "cam": "push", "mood": "grave", "gap": 0.7}
+ ]
+}

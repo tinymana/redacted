@@ -12,3 +12,4 @@ __pycache__/
 content/segments/thirty-days.json
 data/segments/thirty-days.json
 media/thirty-days.mp3
+.venv/

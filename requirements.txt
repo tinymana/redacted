@@ -1,5 +1,8 @@
 pymupdf
 numpy
+scipy
+soundfile
+imageio-ffmpeg
 fastapi
 uvicorn
 python-multipart

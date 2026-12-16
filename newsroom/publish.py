@@ -6,6 +6,8 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 NAUGHTY = [('bars', 'Black bars, no reason on the page'), ('withdrawn', 'Files pulled after release'), ('unreadable', 'Scans nobody can read'), ('missing', 'Missing pages'),
            ('mail', 'Checks to the wrong address'), ('heading', 'Misleading column headings'), ('stapler', 'Staplers at large')]
 NAMED = re.compile(r"\b(?!Justice Department|Federal Register|White House|United States|Supreme Court|Walter Graves|Vivian Cross)[A-Z][a-z]+\s+(?:[A-Z]\.\s+)?[A-Z][a-z]+\b")
+FOOD = ['pizza', 'coffee', 'sandwich', 'burger', 'pasta', 'ice cream', 'salad', 'chicken', 'steak', 'sushi', 'cake', 'hot dog']
+CODED = re.compile(r'\b(?:pizza|cheese|pasta|hot ?dogs?|burgers?|food|sushi|jerky)\b[^.?!]{0,60}\b(?:code|coded|means|really|secret|signal)\b|\b(?:code|coded|secret|signal)\b[^.?!]{0,60}\b(?:pizza|cheese|pasta|hot ?dogs?|burgers?|food|sushi|jerky)\b', re.I)
 def load(p, d=None):
     try:
         with open(p, encoding='utf-8') as f: return json.load(f)
@@ -32,8 +34,10 @@ def check(seg, docs, claims, withdrawn):
             if l.get('claim'): why.append(f'a line is marked both fact and {n[2:].strip()}')
             if not shown: why.append(f'{n} comes before any fact')
             if NAMED.search(l['text']): why.append(f'{n} names a person')
+            if CODED.search(l['text']): why.append('a food word is being treated as a code')
             if l.get('theory') and not any(x['who'] != l['who'] for x in L[i + 1:i + 3]): why.append('a theory goes unanswered')
     for l in seg.get('lines', []):
+        if l.get('full') and not l.get(l['full']): why.append('a full-screen shot has nothing to show')
         for k in ('a', 'b'):
             if l.get(k): used.add(l[k].split(':')[0])
         c = l.get('claim')
@@ -65,7 +69,7 @@ def publish(root=ROOT, released=None):
         if b and b.get('status') != s['status']: b['status'] = s['status']; save(o('segments', i + '.json'), b)
     r = released or {}; flags = load(c('flags.json'), []); rf = dict(r.get('flags', {})); rf['withdrawn'] = max(rf.get('withdrawn', 0), len(withdrawn))
     practice = [d for d in live.values() if d.get('demo')]
-    stats = {'pages': {'practice': sum(len(d['pages']) for d in practice), 'released': r.get('pages', 0)}, 'documents': {'practice': len(practice), 'released': r.get('documents', 0)}, 'discovered': r.get('discovered', 0), 'awaiting_review': r.get('review', 0),
+    stats = {'pages': {'practice': sum(len(d['pages']) for d in practice), 'released': r.get('pages', 0), 'cleared': r.get('cleared', 0)}, 'food': [{'word': w, 'n': r.get('food', {}).get(w, 0)} for w in FOOD], 'documents': {'practice': len(practice), 'released': r.get('documents', 0)}, 'discovered': r.get('discovered', 0), 'awaiting_review': r.get('review', 0),
              'segments': len({i['id'] for i in items if i['kind'] != 'ident'}), 'findings': {'practice': sum(1 for v in claims.values() if v['class'] == 'GREEN' and any(docs.get(s['doc'], {}).get('demo') for s in v['source'])), 'released': r.get('findings', 0)},
              'open_questions': [v['text'] for v in claims.values() if v['class'] == 'GRAY'],
              'naughty': [{'id': k, 'label': n, 'practice': sum(1 for f in flags if f['kind'] == k and f['doc'] in live), 'released': rf.get(k, 0)} for k, n in NAUGHTY], 'updated': datetime.datetime.now(datetime.timezone.utc).strftime('%Y-%m-%dT%H:%MZ')}

@@ -7,10 +7,11 @@
 - Automatic director with 17 camera setups, including split screen and a full-screen document camera
 - Titles, segment cards, captions, lower thirds, evidence colors with the page behind each claim, repeats labelled, AI disclosure
 - One shared clock. Every viewer and the OBS stream see the same moment. It needs no server
-- 7 segments on air, about 9 minutes. The first real investigation, "Thirty Days", is written and waiting for approval. It is kept out of this public repository until then
+- 8 segments on air, about 9 and a half minutes. The first real investigation, "Thirty Days", is written and waiting for approval. It is kept out of this public repository until then
 - Opinion lines are labelled on screen, must follow a sourced fact, and may not name a person
-- Final voices: "Walter Graves (REDACTED)" and "Vivian Cross (REDACTED)" in ElevenLabs. 133 takes are kept in `takes/`, each checked word for word by speech recognition
-- Website: live player, files with page search, timeline, evidence board, corrections, page counter, the Naughty List
+- Final voices: "Walter Graves (REDACTED)" and "Vivian Cross (REDACTED)" in ElevenLabs. 146 takes are kept in `takes/`, each checked word for word by speech recognition
+- Website: live player, files with page search, timeline, evidence board, corrections, page counter, the Naughty List, the Word Count
+- The Word Count: food words tallied as pages are read, on the bunker screen, the strip and the website. Presented as a count, not a code. A script that treats a food word as a code can't air
 
 **Phase 2, the newsroom**
 - Import of PDF and text, page text, scanned pages, fingerprints, duplicates, near copies, versions, full-text search, retry and crash recovery
@@ -20,6 +21,13 @@
 - Withdrawing a record takes down every claim and segment built on it, and posts a notice
 - Producer dashboard with password, approval, emergency stop, corrections and a full log
 
+**Phase 3, the research desk** (tested with a stand-in for Claude, never yet with a real key)
+- Drop-in inbox for folders and zips, and a fetcher for openly posted PDFs that obeys robots rules and refuses age-gated pages
+- Reader, writer and a separate checker, with a daily spending limit checked before every request
+- Notes must match the page word for word. Private details are masked, and the locked drawer is never sent
+- Drafts wait on the newsroom computer until a person approves the script and its sources together
+- One-click start for Windows and Mac
+
 ## Choices that differ from the brief
 
 - **Plain web pages instead of React, and one database file instead of PostgreSQL and Redis.** This matches the other channels and runs on one PC with nothing to install but Python.
@@ -28,7 +36,6 @@
 
 ## Not built yet
 
-- Phase 3: the AI research agents, automatic script writing, spending limits. Scripts so far were written by hand with Claude
 - Semantic search, viewer questions and voting, picture-in-picture
 - Final recording of "Thirty Days", after its script is approved and its facts are rechecked
 - YouTube stream, automatic restart, monitoring, off-site backup
@@ -38,4 +45,5 @@
 
 - A real iPhone or iPad, and real graphics hardware. All checks ran on a software renderer
 - Any real DOJ document. Every record used in testing was invented
-- The dashboard on Windows, and "Send to the website" against GitHub
+- The research desk with a real Claude key, recording through the ElevenLabs API, the Windows and Mac launchers on a real machine, and "Send to the website" against GitHub
+- Fetching the five starter records. This build environment can't reach those sites

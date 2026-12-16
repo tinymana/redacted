@@ -1,0 +1,20 @@
+{
+ "id": "BOARD-WORDS",
+ "demo": false,
+ "card": true,
+ "board": true,
+ "title": "The Word Count",
+ "type": "Station board",
+ "source": "Counted by the REDACTED newsroom",
+ "url": null,
+ "date": null,
+ "pages": [
+  {
+   "head": [
+    "",
+    ""
+   ],
+   "rows": []
+  }
+ ]
+}

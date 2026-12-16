@@ -23,16 +23,19 @@ In OBS, add a Browser Source at 1920 x 1080: `https://www.watchredacted.com/broa
 
 Useful addresses: `broadcast/?segment=colors` previews one segment, approved or not. Add `&at=30` to start 30 seconds in.
 
-## Open the producer dashboard
+## Start the newsroom
 
-```
-pip install -r requirements.txt
-python -m newsroom.app
-```
+Windows: double-click `START_NEWSROOM.bat`. Mac: `START_NEWSROOM.command`. You need [Python](https://www.python.org/downloads/) (tick "Add python.exe to PATH") and a copy of this repository made with GitHub Desktop or `git clone`. The dashboard opens at http://127.0.0.1:8010 and answers only on that computer.
 
-Open http://127.0.0.1:8010 and choose a password. It only answers on that computer. Add records, read what landed in the locked drawer, check claims, approve segments, stop the broadcast, withdraw a record, and send changes to the website.
+1. **Drop records in the inbox.** The window prints the folder. PDFs, text files, folders and zips all work. You download from the official source, because the Justice Department library asks visitors to confirm their age and the newsroom won't click that for you. "Add records" can fetch five openly posted records by itself.
+2. **Pages are read and counted on your computer**, free. The page and food-word counters go up, copies left out.
+3. **The research desk writes scenes** if `.env` has an `ANTHROPIC_API_KEY`. It notes exact passages, drafts a scene, and has a separate pass try to knock each claim down. It stops at `REDACTED_DAILY_USD` and holds at three unread scenes.
+4. **You read and approve.** Nothing it writes airs without that. With an `ELEVENLABS_API_KEY` an approved scene is then recorded in the two final voices.
+5. **Send to the website** pushes approved work and the current counters to GitHub.
 
-Set `REDACTED_HOME` to a folder outside this repository first (see `.env.example`). This repository is public and records must never be committed to it.
+While the newsroom is running, `http://127.0.0.1:8010/broadcast/?obs` is the same show with counters that update every minute. Use that address in OBS on the same computer.
+
+What leaves your computer: pages that passed the privacy check go to the Claude API with private details masked. The locked drawer never does. Records and drafts stay in `REDACTED_HOME`, never in this public repository.
 
 ## Change or add a segment
 

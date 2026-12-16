@@ -86,9 +86,12 @@ def withdraw(db, root, i, who, reason, today=None):
         db.execute("UPDATE docs SET status='withdrawn' WHERE id=?", (i,)); n = db.execute("UPDATE claims SET status='withdrawn' WHERE id IN (SELECT claim FROM claim_sources WHERE doc=?)", (i,)).rowcount; store.log(db, who, 'withdrew', i, f'{reason.strip()} ({n} claims)')
     return send(db, root)
 def stats(db):
-    one = lambda q: db.execute(q).fetchone()[0] or 0
-    return {'discovered': one('SELECT COUNT(*) FROM docs'), 'documents': one("SELECT COUNT(*) FROM docs WHERE status='approved'"), 'pages': one("SELECT COUNT(*) FROM pages p JOIN docs d ON d.id=p.doc WHERE d.status='approved' AND p.withheld=0"), 'review': one("SELECT COUNT(*) FROM docs WHERE status IN('review','quarantine')"), 'findings': one("SELECT COUNT(*) FROM claims WHERE status='approved' AND class='GREEN'"),
-            'flags': {r[0]: r[1] for r in db.execute("SELECT f.kind, COUNT(*) FROM flags f JOIN docs d ON d.id=f.doc WHERE d.status='approved' GROUP BY f.kind")} | {'withdrawn': one("SELECT COUNT(*) FROM docs WHERE status='withdrawn'")}}
+    """Pages read: every page the newsroom has actually been through, copies left out. Cleared: pages in records a person has approved."""
+    one = lambda q: db.execute(q).fetchone()[0] or 0; READ = "('review','quarantine','approved','rejected','withdrawn')"
+    food = {r[0]: r[1] for r in db.execute('SELECT word, SUM(n) FROM words GROUP BY word')}
+    return {'discovered': one('SELECT COUNT(*) FROM docs'), 'documents': one(f"SELECT COUNT(*) FROM docs WHERE status IN {READ}"), 'pages': one(f"SELECT SUM(pages) FROM docs WHERE status IN {READ}"), 'cleared': one("SELECT COUNT(*) FROM pages p JOIN docs d ON d.id=p.doc WHERE d.status='approved' AND p.withheld=0"),
+            'review': one("SELECT COUNT(*) FROM docs WHERE status IN('review','quarantine')"), 'findings': one("SELECT COUNT(*) FROM claims WHERE status='approved' AND class='GREEN'"), 'food': food,
+            'flags': {r[0]: r[1] for r in db.execute(f"SELECT f.kind, COUNT(*) FROM flags f JOIN docs d ON d.id=f.doc WHERE d.status IN {READ} GROUP BY f.kind")} | {'withdrawn': one("SELECT COUNT(*) FROM docs WHERE status='withdrawn'")}}
 def cards(db, root):
     """The public gets a record's details and the approved passages. Never the whole file, never a page image."""
     import textwrap
