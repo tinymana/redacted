@@ -18,7 +18,7 @@ async function live() {
   const t = Date.now() + off, p = position(rd, t), s = p.item, id = s.kind === 'ident' ? cur || s.id : s.id
   const f = new Intl.DateTimeFormat(undefined, { hour: 'numeric', minute: '2-digit' }); $('next').innerHTML = upcoming(rd, t, 4).map(u => `<li><time>${f.format(u.at)}</time><span>${esc(u.title)}</span></li>`).join('')
   if (cur === id) return; cur = id; $('now-title').textContent = s.title; $('now-show').textContent = title(s.show)
-  $('now-note').textContent = s.kind === 'demo' ? 'Practice file. The county, the people and the records in this segment are fictional.' : s.kind === 'report' ? 'Comedy puppets, real sources. THEORY is Walter guessing. OPINION is a host\u2019s view. AI-generated presenters.' : 'AI-generated presenters. Scripts approved by a person.'
+  $('now-note').textContent = s.kind === 'demo' ? 'Practice file. The county, the people and the records in this segment are fictional.' : s.kind === 'report' ? 'Comedy puppets, real sources. THEORY is Walter guessing. OPINION is a host\u2019s view. AI-generated presenters.' : 'AI-generated presenters and scripts. Computer checks decide what airs.'
   const seg = segs[id] ??= await J(`segments/${id}.json`), box = $('now-docs'); if (cur !== id) return; box.replaceChildren(); const D = (seg.documents || []).filter(x => docs[x]); if (!D.length) box.textContent = 'No documents in this segment.'
   for (const x of D) { const b = document.createElement('button'); b.className = 'docbtn'; b.append(paper(docs[x], 1, { k: .2 })); b.insertAdjacentHTML('beforeend', `<div><b>${esc(docs[x].title)}</b><span>${esc(kind(docs[x]))}</span></div>`); b.onclick = () => openDoc(x); box.append(b) }
 }

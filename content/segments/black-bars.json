@@ -14,7 +14,7 @@
   {"who": "W", "text": "So a bar isn't always somebody hiding something.", "look": "cam", "act": "back", "gap": 0.5},
   {"who": "V", "text": "Sometimes it's a home address. Sometimes it's a person who was hurt, and never asked to be in a file.", "look": "cam", "mood": "soft", "cam": "push"},
   {"who": "W", "text": "And those are the ones we don't touch.", "look": "partner", "mood": "soft", "gap": 0.8},
-  {"who": "V", "text": "Those are the ones we protect. If a name was covered, it stays covered. If it should have been covered and wasn't, we still don't read it out. The page goes in the locked drawer until a person has looked at it.", "look": "cam", "mood": "firm", "gap": 0.5},
+  {"who": "V", "text": "Those are the ones we protect. If a name was covered, it stays covered. If it should have been covered and wasn't, we still don't read it out. The page goes in the locked drawer, and it stays there.", "look": "cam", "mood": "firm", "gap": 0.5},
   {"who": "W", "text": "And if an agency takes a document back?", "look": "partner", "act": "write"},
   {"who": "V", "text": "Then the segment that used it comes off the air. And there's a notice on the Correction Desk, saying what went, and why.", "look": "cam"},
   {"who": "W", "text": "A reporter who doesn't want to know what's under the bar. Twenty years ago, I'd have laughed at you.", "look": "partner", "mood": "soft", "gap": 0.8},

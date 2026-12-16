@@ -61,14 +61,14 @@ def chunks(pages):
             if cur and n + len(x) > CHUNK: out.append(cur); cur, n = [], 0
             cur.append((p['n'], x)); n += len(x)
     return out + [cur] if cur else out
-def read_one(db, i, send=None):
+def read_one(db, i, send=None, extra=''):
     """Read one record once. Returns how many notes were kept."""
     d = db.execute('SELECT * FROM docs WHERE id=?', (i,)).fetchone()
     if d['status'] not in ('review', 'approved'): return 0
     P = [dict(p, text=mask(p['text'] or '')) for p in db.execute('SELECT n, text FROM pages WHERE doc=? AND withheld=0 AND photo=0 ORDER BY n', (i,))]; body = {p['n']: norm(p['text']) for p in P}; keep = []; meta = {}
     for c in chunks([p for p in P if p['text'].strip()]):
         text = f'<record id="{i}">\n' + '\n'.join(f'<page n="{n}">\n{t.replace("</", "< /")}\n</page>' for n, t in c) + '\n</record>\nList the notes.'
-        r = ask(db, READER, 'read', READ, text, READ_OUT, 8000, send); meta = meta or r
+        r = ask(db, READER, 'read', READ + extra, text, READ_OUT, 8000, send); meta = meta or r
         for x in r['notes']:
             q = x['passage'].strip().strip('"“”')
             if len(norm(q).split()) < 3 or norm(q) not in body.get(x['page'], '') or '█' in q or 'redacted' in q.lower() or private(q) or private(x['why']): continue      # not word for word, or not ours to repeat
@@ -93,18 +93,20 @@ CHECK = RULES + """
 Your job: try to knock the claim down. You see one claim and the full page or pages it rests on. Nobody has told you it is right.
 supported is true only if the page itself plainly says what the claim says: same people, same amounts, same dates, nothing added, nothing implied. If it depends on reading between the lines, it is not supported."""
 CHECK_OUT = obj(supported=B, names_private_person=B, problem=S)
-def pick(db, n=10):
+def pick(db, n=10, keep=None):
     """The strongest unused notes, kept to one record and whatever is closest to it."""
+    if keep:                                                                  # on autopilot, only notes that could air with nobody watching
+        with db: db.executemany("UPDATE notes SET used='not for autopilot' WHERE id=?", [(x['id'],) for x in db.execute('SELECT id, passage FROM notes WHERE used IS NULL').fetchall() if not keep(x)])
     top = db.execute("SELECT n.*, d.family FROM notes n JOIN docs d ON d.id=n.doc WHERE n.used IS NULL AND d.status IN('review','approved') ORDER BY n.weight DESC, n.id LIMIT 1").fetchone()
     if not top: return []
     rest = db.execute("SELECT n.* FROM notes n JOIN docs d ON d.id=n.doc WHERE n.used IS NULL AND n.id!=? AND d.status IN('review','approved') ORDER BY (n.doc=?) DESC, (n.kind=?) DESC, n.weight DESC, n.id LIMIT ?", (top['id'], top['doc'], top['kind'], n - 1)).fetchall()
     return [top, *rest]
-def draft(db, root, send=None):
+def draft(db, root, send=None, keep=None, extra=''):
     """Write and check one scene. Returns its id, or None when there isn't enough to say."""
-    N = pick(db)
+    N = pick(db, keep=keep)
     if len(N) < 4: return None
     by = {x['id']: x for x in N}; title = {r['id']: r['title'] for r in db.execute(f"SELECT id,title FROM docs WHERE id IN ({','.join('?' * len(N))})", [x['doc'] for x in N])}
-    r = ask(db, WRITER, 'write', WRITE, 'Notes:\n' + '\n'.join(f'<note id="{x["id"]}" record="{x["doc"]}" title="{mask(title[x["doc"]])}" page="{x["page"]}" kind="{x["kind"]}">\n<record>{x["passage"]}</record>\nWhy it matters: {x["why"]}\n</note>' for x in N), WRITE_OUT, 24000, send)
+    r = ask(db, WRITER, 'write', WRITE + extra, 'Notes:\n' + '\n'.join(f'<note id="{x["id"]}" record="{x["doc"]}" title="{mask(title[x["doc"]])}" page="{x["page"]}" kind="{x["kind"]}">\n<record>{x["passage"]}</record>\nWhy it matters: {x["why"]}\n</note>' for x in N), WRITE_OUT, 24000, send)
     sid = f"story-{db.execute('SELECT COUNT(*) FROM stories').fetchone()[0] + 1:04d}"; bad, C = [], {}
     for k, c in enumerate(r['claims'], 1):
         src = [dict(doc=by[i]['doc'], page=by[i]['page'], passage=by[i]['passage']) for i in c['note_ids'] if i in by]
@@ -165,15 +167,17 @@ def approve(db, root, sid, who, confirm):
 def reject(db, sid, who):
     with db: db.execute("UPDATE stories SET status='rejected', reviewed_by=? WHERE id=? AND status IN('ready','blocked')", (desk.person(who), sid)); store.log(db, who, 'rejected story', sid)
 STATE = {'doing': 'Not started', 'error': ''}
-def step(db, root, send=None, waiting=3):
+def step(db, root, send=None, waiting=3, may_write=True, keep=None, extra='', aim=''):
     """One unit of work: read the next record, or write when enough has piled up. Returns False when there is nothing to do."""
     if not send and not os.environ.get('ANTHROPIC_API_KEY'): STATE.update(doing='Waiting for a Claude API key', error=''); return False
     try:
         ready = db.execute("SELECT COUNT(*) FROM stories WHERE status='ready'").fetchone()[0]; fresh = db.execute('SELECT COUNT(*) FROM notes WHERE used IS NULL').fetchone()[0]; nxt = db.execute("SELECT id, title FROM docs WHERE status IN('review','approved') AND ai_read IS NULL AND attempts<20 ORDER BY (status='approved') DESC, id LIMIT 1").fetchone()
-        if ready < waiting and fresh >= (12 if nxt else 4): STATE.update(doing='Writing a scene', error=''); draft(db, root, send); return True
+        if may_write and ready < waiting and fresh >= (12 if nxt else 4):
+            STATE.update(doing='Writing a scene', error='')
+            if draft(db, root, send, keep, extra) or nxt: return True
         if nxt:
             STATE.update(doing=f"Reading {nxt['id']}", error='')
-            try: read_one(db, nxt['id'], send)
+            try: read_one(db, nxt['id'], send, aim)
             except (ValueError, KeyError, StopIteration) as e:                  # a garbled answer: try later, then leave it for a person
                 with db: db.execute('UPDATE docs SET attempts=attempts+7 WHERE id=?', (nxt['id'],)); store.log(db, 'reader', 'bad answer', nxt['id'], str(e)[:200])
             return True

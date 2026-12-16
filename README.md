@@ -29,9 +29,11 @@ Windows: double-click `START_NEWSROOM.bat`. Mac: `START_NEWSROOM.command`. You n
 
 1. **The collector brings in records by itself.** Every six hours it checks the FBI Vault, the Federal Register, the House Oversight Committee and a short list of official reports. It goes only where programs are allowed, slowly. The Justice Department's own library is off limits to it: that site asks visitors to confirm their age and asks programs not to page through its lists. Anything else goes in the inbox folder the window prints: PDFs, text files, folders or zips.
 2. **Pages are read and counted on your computer**, free. The page and food-word counters go up, copies left out.
-3. **The research desk writes scenes** if `.env` has an `ANTHROPIC_API_KEY`. It notes exact passages, drafts a scene, and has a separate pass try to knock each claim down. It stops at `REDACTED_DAILY_USD` and holds at three unread scenes.
-4. **You read and approve.** Nothing it writes airs without that. With an `ELEVENLABS_API_KEY` an approved scene is then recorded in the two final voices.
-5. **Send to the website** pushes approved work and the current counters to GitHub. A button on the Research desk keeps just the counters up to date every hour.
+3. **Autopilot does the rest**, if `.env` has an `ANTHROPIC_API_KEY` and an `ELEVENLABS_API_KEY`. It reads the records, writes scenes, has separate passes try to knock them down, records them in the final voices, puts them on air and sends them to the website. Nothing waits for a person. It stays in a narrow lane: a scene that names a real person, touches on the victims or a death, or accuses anybody is skipped. It airs at most `REDACTED_SCENES_PER_DAY` new scenes and spends at most `REDACTED_DAILY_USD` on Claude. The newest 12 stay in the loop.
+4. **Page counts and food words** go to the website every hour.
+5. Turn autopilot off on the Research desk to approve every scene yourself, including ones that name people.
+
+**Space on the drive.** Records are kept, because every claim has to point back to its page. The newsroom stops collecting at `REDACTED_MAX_GB` (50), or sooner if the drive has under 20 GB free. Old voice files clear themselves after two weeks. The Research desk shows what it is using.
 
 While the newsroom is running, `http://127.0.0.1:8010/broadcast/?obs` is the same show with counters that update every minute. Use that address in OBS on the same computer.
 

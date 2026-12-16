@@ -13,7 +13,8 @@ class Fake:
         elif 'two puppet reporters' in sysm:
             import re; ids = [int(x) for x in re.findall(r'<note id="(\d+)"', t)]; docs = re.findall(r'record="([\w-]+)"', t); two = [ids[0], next(i for i, d in zip(ids, docs) if d != docs[0])]
             ln = lambda w, x, c=0, k='none': dict(who=w, text=x, claim=c, take=k, mood='plain', look='cam')
-            o = {'title': 'Forty Lamps', 'show': 'INSIDE THE FILES', 'claims': [dict(text='Forty lamps arrived on June 3.', color='GREEN', response='', note_ids=two)], 'lines': s.k.get('lines', lambda l: [l('V', 'Forty lamps arrived on June 3.', 1), l('W', 'Theory one. The dock knew.', 0, 'theory'), l('V', 'It is a dock, Walter.')])(ln)}
+            o = {'title': s.k.get('title', 'Forty Lamps'), 'show': 'INSIDE THE FILES', 'claims': [dict(text='Forty lamps arrived on June 3.', color='GREEN', response='', note_ids=two)], 'lines': s.k.get('lines', lambda l: [l('V', 'Forty lamps arrived on June 3.', 1), l('W', 'Theory one. The dock knew.', 0, 'theory'), l('V', 'It is a dock, Walter.')])(ln)}
+        elif 'last check' in sysm: o = {'points_to_a_person': False, 'accuses': False, 'touches_harm': False, 'goes_beyond': False, 'reason': '', **s.k.get('last', {})}
         else: o = s.k.get('check', {'supported': True, 'names_private_person': False, 'problem': ''})
         return {'content': [{'type': 'text', 'text': json.dumps(o)}], 'stop_reason': 'end_turn', 'usage': {'input_tokens': 1000, 'output_tokens': 200}}
 NOTES = [('Forty lamps were delivered on June 3', 4), ('The invoice was paid in full by the treasurer', 3), ('forty lamps signed for at the loading dock', 4), ('The gate was locked at nine that evening', 2)]

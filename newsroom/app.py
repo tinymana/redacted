@@ -4,7 +4,7 @@ import glob, hashlib, hmac, shutil, json, os, secrets, subprocess, sys, tempfile
 from fastapi import FastAPI, Request, Response, UploadFile, Form, File
 from fastapi.responses import HTMLResponse, JSONResponse, FileResponse
 from fastapi.staticfiles import StaticFiles
-from . import store, ingest, desk, research, collect, publish as pub
+from . import store, ingest, desk, research, collect, autopilot, publish as pub
 ROOT = os.environ.get('REDACTED_SITE', pub.ROOT); HOME = store.HOME; DB = store.connect(HOME); LOCK = threading.RLock(); KEY = os.path.join(HOME, 'password.json'); SESS = {}; FAILS = []
 app = FastAPI(docs_url=None, redoc_url=None, openapi_url=None)
 def scrypt(p, salt): return hashlib.scrypt(p.encode(), salt=bytes.fromhex(salt), n=2 ** 15, r=8, p=1, maxmem=2 ** 26).hex()
@@ -26,7 +26,7 @@ def reader():
     while True:
         go = False
         if not PAUSE['on']:
-            try: go = research.step(db, ROOT)
+            try: go = autopilot.step(db, ROOT, record, publish) if autopilot.on(db) else research.step(db, ROOT)
             except Exception as e: research.STATE.update(doing='Something went wrong. Trying again shortly', error=str(e)[:300])
         time.sleep(.2 if go else 20)
 def counters():
@@ -34,7 +34,7 @@ def counters():
     while True:
         time.sleep(3600)
         try:
-            if store.get(DB, 'auto_counts') != '1' or ROOT != pub.ROOT: continue
+            if store.get(DB, 'auto_counts', '1') != '1' or ROOT != pub.ROOT: continue
             with LOCK: s = desk.stats(DB); k = json.dumps([s['pages'], s['food'], s['flags']], sort_keys=True)
             if k != store.get(DB, 'sent_counts'): push('Counter update', ['data/stats.json']); store.put(DB, 'sent_counts', k)
         except Exception as e: SENT['error'] = str(e)[:300]
@@ -51,13 +51,18 @@ def push(note, paths):
         run('-c', 'user.name=REDACTED newsroom', '-c', 'user.email=newsroom@watchredacted.com', 'pull', '--rebase', '--autostash', '-X', 'theirs'); p = run('push')
     if p.returncode: raise desk.No('The update is saved here but GitHub did not take it: ' + (p.stderr or c.stderr)[-300:])
     SENT.update(at=store.now(), error='')
+def publish(note):
+    """A new scene goes to the website. If GitHub is unreachable the scene still airs here, and the next push carries it."""
+    if ROOT != pub.ROOT: return
+    try: push(note, ['data', 'content', 'media'])
+    except Exception as e: SENT['error'] = str(e)[:300]
 def record(sid):
     """Final voices for one approved scene. Uses ElevenLabs credits."""
     REC.update(doing=f'Recording {sid}', error=''); r = subprocess.run([sys.executable, os.path.join(pub.ROOT, 'tools', 'voice.py'), '--engine', 'eleven', sid], cwd=pub.ROOT, capture_output=True, text=True)
-    if r.returncode: REC.update(doing='', error=(r.stderr or r.stdout)[-400:])
-    else:
+    err = ((r.stderr or r.stdout)[-400:] or 'the recorder stopped') if r.returncode else ''
+    if not err:
         with LOCK: desk.send(DB, ROOT)
-        REC.update(doing='', error='')
+    REC.update(doing='', error=err); return err
 @app.middleware('http')
 async def guard(q: Request, go):
     host = q.headers.get('host', '').split(':')[0]
@@ -89,7 +94,7 @@ def overview():
         for f in sorted(os.listdir(os.path.join(ROOT, 'content', 'segments'))):
             s = pub.load(os.path.join(ROOT, 'content', 'segments', f)); S.append({'id': s['id'], 'show': s['show'], 'title': s['title'], 'kind': s['kind'], 'status': s['status'], 'air': s['id'] in on, 'why': pub.check(s, docs, claims, gone), 'lines': [{'who': l['who'], 'text': l.get('caption', l['text']), 'claim': l.get('claim') and {'id': l['claim'], **claims.get(l['claim'], {})}} for l in s['lines']]})
         rows = lambda q: [dict(x) for x in DB.execute(q)]
-        return {'stats': {**pub.load(os.path.join(ROOT, 'data', 'stats.json')), 'live': (now_ := desk.stats(DB))}, 'off': bool(sch.get('off')), 'segments': S, 'docs': rows("SELECT id,title,type,doc_date,source_url,status,pages,version,replaces,duplicate_of,family,error,added FROM docs ORDER BY CASE status WHEN 'quarantine' THEN 0 WHEN 'review' THEN 1 WHEN 'failed' THEN 2 ELSE 3 END, added DESC LIMIT 400"), 'counts': {r['status']: r['n'] for r in rows('SELECT status, COUNT(*) n FROM docs GROUP BY status')}, 'claims': [{**c, 'problems': json.loads(c['problems'] or '[]'), 'sources': rows(f"SELECT doc,page,passage FROM claim_sources WHERE claim={int(c['id'])}")} for c in rows('SELECT * FROM claims ORDER BY id DESC LIMIT 200')], 'fix': fix, 'log': rows('SELECT * FROM log ORDER BY rowid DESC LIMIT 80'), 'sources': rows('SELECT * FROM sources'), 'stories': [{**x, 'segment': json.loads(x['segment']), 'problems': json.loads(x['problems'] or '[]')} for x in rows("SELECT * FROM stories WHERE status IN('ready','blocked') ORDER BY status DESC, id LIMIT 30")], 'research': {**research.STATE, 'paused': PAUSE['on'], 'key': bool(os.environ.get('ANTHROPIC_API_KEY')), 'voice_key': bool(os.environ.get('ELEVENLABS_API_KEY')), 'today': round(research.spent(DB), 4), 'limit': research.LIMIT(), 'read': DB.execute('SELECT COUNT(*) FROM docs WHERE ai_read IS NOT NULL').fetchone()[0], 'left': DB.execute("SELECT COUNT(*) FROM docs WHERE ai_read IS NULL AND status IN('review','approved')").fetchone()[0]}, 'recording': REC, 'collector': {**collect.STATE, 'on': store.get(DB, 'collect', '1') == '1', 'counts': {x['status']: x['n'] for x in rows('SELECT status, COUNT(*) n FROM found GROUP BY status')}, 'problems': rows("SELECT title, url, note FROM found WHERE status='refused' OR (note IS NOT NULL AND status='waiting') LIMIT 40")}, 'auto_counts': store.get(DB, 'auto_counts') == '1', 'sent': SENT, 'inbox': os.path.join(HOME, 'inbox'), 'food': now_['food']}
+        return {'stats': {**pub.load(os.path.join(ROOT, 'data', 'stats.json')), 'live': (now_ := desk.stats(DB))}, 'off': bool(sch.get('off')), 'segments': S, 'docs': rows("SELECT id,title,type,doc_date,source_url,status,pages,version,replaces,duplicate_of,family,error,added FROM docs ORDER BY CASE status WHEN 'quarantine' THEN 0 WHEN 'review' THEN 1 WHEN 'failed' THEN 2 ELSE 3 END, added DESC LIMIT 400"), 'counts': {r['status']: r['n'] for r in rows('SELECT status, COUNT(*) n FROM docs GROUP BY status')}, 'claims': [{**c, 'problems': json.loads(c['problems'] or '[]'), 'sources': rows(f"SELECT doc,page,passage FROM claim_sources WHERE claim={int(c['id'])}")} for c in rows('SELECT * FROM claims ORDER BY id DESC LIMIT 200')], 'fix': fix, 'log': rows('SELECT * FROM log ORDER BY rowid DESC LIMIT 80'), 'sources': rows('SELECT * FROM sources'), 'stories': [{**x, 'segment': json.loads(x['segment']), 'problems': json.loads(x['problems'] or '[]')} for x in rows("SELECT * FROM stories WHERE status IN('ready','blocked') ORDER BY status DESC, id LIMIT 30")], 'research': {**research.STATE, 'paused': PAUSE['on'], 'key': bool(os.environ.get('ANTHROPIC_API_KEY')), 'voice_key': bool(os.environ.get('ELEVENLABS_API_KEY')), 'today': round(research.spent(DB), 4), 'limit': research.LIMIT(), 'read': DB.execute('SELECT COUNT(*) FROM docs WHERE ai_read IS NOT NULL').fetchone()[0], 'left': DB.execute("SELECT COUNT(*) FROM docs WHERE ai_read IS NULL AND status IN('review','approved')").fetchone()[0]}, 'recording': REC, 'collector': {**collect.STATE, 'on': store.get(DB, 'collect', '1') == '1', 'counts': {x['status']: x['n'] for x in rows('SELECT status, COUNT(*) n FROM found GROUP BY status')}, 'problems': rows("SELECT title, url, note FROM found WHERE status='refused' OR (note IS NOT NULL AND status='waiting') LIMIT 40")}, 'disk': {'used': collect.used(HOME), 'limit': collect.MOST(), 'free': shutil.disk_usage(HOME).free}, 'auto_counts': store.get(DB, 'auto_counts', '1') == '1', 'autopilot': {'on': autopilot.on(DB), 'doing': autopilot.STATE['doing'], 'aired': autopilot.today(DB, 'aired'), 'skipped': autopilot.today(DB, 'skipped a scene'), 'limit': autopilot.SCENES()}, 'sent': SENT, 'inbox': os.path.join(HOME, 'inbox'), 'food': now_['food']}
 @app.post('/api/import')
 async def imp(files: list[UploadFile] = File(...), title: str = Form(''), type: str = Form(''), date: str = Form(''), url: str = Form(''), source: str = Form(''), who: str = Form('')):
     who = desk.person(who); out = []
@@ -144,7 +149,7 @@ def toggle(b: dict): desk.person(b.get('who')); PAUSE['on'] = bool(b.get('pause'
 @app.post('/api/setting')
 def setting(b: dict):
     who = desk.person(b.get('who')); k = b.get('k')
-    if k not in ('collect', 'auto_counts'): raise desk.No('Unknown setting.')
+    if k not in ('collect', 'auto_counts', 'autopilot'): raise desk.No('Unknown setting.')
     store.put(DB, k, '1' if b.get('on') else '0'); store.log(DB, who, 'setting', k, 'on' if b.get('on') else 'off'); DB.commit(); return {'ok': True}
 @app.post('/api/starter')
 def starter(b: dict):
@@ -180,7 +185,7 @@ for d in ('broadcast', 'assets', 'media', 'data'): app.mount('/' + d, StaticFile
 @app.get('/')
 def page(): return HTMLResponse(open(os.path.join(os.path.dirname(__file__), 'dashboard.html'), encoding='utf-8').read())
 threading.Thread(target=worker, daemon=True).start()
-if os.environ.get('REDACTED_NO_COLLECT') != '1': _cdb = store.connect(HOME); threading.Thread(target=collect.run, args=(HOME, lambda: store.get(_cdb, 'collect', '1') == '1'), daemon=True).start(); threading.Thread(target=counters, daemon=True).start()
+if os.environ.get('REDACTED_NO_COLLECT') != '1': _cdb = store.connect(HOME); threading.Thread(target=collect.run, args=(HOME, lambda: store.get(_cdb, 'collect', '1') == '1', pub.ROOT), daemon=True).start(); threading.Thread(target=counters, daemon=True).start()
 if os.environ.get('REDACTED_NO_AI') != '1': threading.Thread(target=reader, daemon=True).start()
 if __name__ == '__main__':
     import uvicorn; print('Producer dashboard: http://127.0.0.1:8010', flush=True); print('Drop records into:', os.path.join(HOME, 'inbox'), flush=True); threading.Timer(1.5, lambda: webbrowser.open('http://127.0.0.1:8010')).start(); uvicorn.run(app, host='127.0.0.1', port=8010, log_level='warning')

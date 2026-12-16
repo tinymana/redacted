@@ -13,7 +13,7 @@
   {"who": "W", "text": "...Nineteen years.", "look": "desk", "mood": "deflate", "gap": 0.75},
   {"who": "V", "text": "This is Redacted. The documents are real. The reporters are puppets.", "look": "cam", "cam": "push", "gap": 0.5},
   {"who": "W", "text": "Somebody had to say it.", "look": "partner"},
-  {"who": "V", "text": "We do, actually. It's policy. Our faces, our voices and our scripts are made with A.I. A person approves what goes to air.", "look": "cam", "note": "ai"},
+  {"who": "V", "text": "We do, actually. It's policy. Our faces, our voices and our scripts are made with A.I. Computer checks decide what airs. When we get something wrong, we post it.", "look": "cam", "note": "ai"},
   {"who": "W", "text": "On the desk tonight. One deadline, three million pages, and I have theories.", "look": "cam", "act": "lean", "mood": "excited", "a": "SRC-TIME:1", "full": "a"},
   {"who": "V", "text": "The records are real. The theories are his.", "look": "partner", "mood": "dry"},
   {"who": "W", "text": "They're excellent theories.", "look": "partner", "mood": "proud"},

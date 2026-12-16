@@ -27,11 +27,13 @@
 - Drop-in inbox for folders and zips, and a fetcher for openly posted PDFs that obeys robots rules and refuses age-gated pages
 - Reader, writer and a separate checker, with a daily spending limit checked before every request
 - Notes must match the page word for word. Private details are masked, and the locked drawer is never sent
-- Drafts wait on the newsroom computer until a person approves the script and its sources together
+- Autopilot, at the owner's request: writes, checks, records, airs and publishes with nobody at the desk. It can't name a real person, touch on the victims or a death, or accuse anybody. Turned off, every scene waits for a person
+- A size limit for the records, and automatic cleanup of old voice files
 - One-click start for Windows and Mac
 
 ## Choices that differ from the brief
 
+- **No human approval for ordinary scenes.** The brief asks for human approval of sensitive claims. Autopilot never airs those at all, and the on-air and website notices say that computer checks decide what airs.
 - **Plain web pages instead of React, and one database file instead of PostgreSQL and Redis.** This matches the other channels and runs on one PC with nothing to install but Python.
 - **No automatic downloads from the Justice Department library.** It asks visitors to confirm their age, its robots file asks programs not to page through its lists, and it no longer offers zip files. Mirror sites are not used, because they can still hold pages that were taken down to protect survivors.
 - **The Naughty List counts paperwork, never people.** Section 8 of the brief rules out suspect rankings.
