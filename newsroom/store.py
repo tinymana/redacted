@@ -28,6 +28,8 @@ CREATE TABLE IF NOT EXISTS bands(band INT NOT NULL, key INT NOT NULL, doc TEXT N
 CREATE TABLE IF NOT EXISTS notes(id INTEGER PRIMARY KEY, doc TEXT, page INT, passage TEXT, why TEXT, kind TEXT, weight INT, used TEXT, at TEXT);
 CREATE TABLE IF NOT EXISTS spend(at TEXT, model TEXT, job TEXT, tokens_in INT, tokens_out INT, usd REAL);
 CREATE TABLE IF NOT EXISTS stories(id TEXT PRIMARY KEY, title TEXT, status TEXT, segment TEXT, problems TEXT, at TEXT, reviewed_by TEXT);
+CREATE TABLE IF NOT EXISTS found(url TEXT PRIMARY KEY, title TEXT, type TEXT, date TEXT, source TEXT, status TEXT, doc TEXT, note TEXT, tries INT DEFAULT 0, again TEXT, at TEXT);
+CREATE TABLE IF NOT EXISTS settings(k TEXT PRIMARY KEY, v TEXT);
 CREATE TABLE IF NOT EXISTS sources(url TEXT PRIMARY KEY, name TEXT, fingerprint TEXT, checked TEXT, changed TEXT, note TEXT);
 """
 now = lambda: datetime.datetime.now(datetime.timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ')
@@ -37,6 +39,9 @@ def connect(home=None):
     db.execute('PRAGMA journal_mode=WAL'); db.execute('PRAGMA foreign_keys=ON'); db.executescript(SCHEMA)
     if 'ai_read' not in {r[1] for r in db.execute('PRAGMA table_info(docs)')}: db.execute('ALTER TABLE docs ADD COLUMN ai_read TEXT')
     db.commit(); return db
+def get(db, k, d=''): r = db.execute('SELECT v FROM settings WHERE k=?', (k,)).fetchone(); return r[0] if r else d
+def put(db, k, v):
+    with db: db.execute('INSERT INTO settings VALUES(?,?) ON CONFLICT(k) DO UPDATE SET v=excluded.v', (k, str(v)))
 def log(db, who, what, item='', note=''): db.execute('INSERT INTO log VALUES(?,?,?,?,?)', (now(), who, what, str(item), note))
 def backup(db, path):
     with sqlite3.connect(path) as out: db.backup(out)

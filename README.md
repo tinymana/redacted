@@ -27,11 +27,11 @@ Useful addresses: `broadcast/?segment=colors` previews one segment, approved or 
 
 Windows: double-click `START_NEWSROOM.bat`. Mac: `START_NEWSROOM.command`. You need [Python](https://www.python.org/downloads/) (tick "Add python.exe to PATH") and a copy of this repository made with GitHub Desktop or `git clone`. The dashboard opens at http://127.0.0.1:8010 and answers only on that computer.
 
-1. **Drop records in the inbox.** The window prints the folder. PDFs, text files, folders and zips all work. You download from the official source, because the Justice Department library asks visitors to confirm their age and the newsroom won't click that for you. "Add records" can fetch five openly posted records by itself.
+1. **The collector brings in records by itself.** Every six hours it checks the FBI Vault, the Federal Register, the House Oversight Committee and a short list of official reports. It goes only where programs are allowed, slowly. The Justice Department's own library is off limits to it: that site asks visitors to confirm their age and asks programs not to page through its lists. Anything else goes in the inbox folder the window prints: PDFs, text files, folders or zips.
 2. **Pages are read and counted on your computer**, free. The page and food-word counters go up, copies left out.
 3. **The research desk writes scenes** if `.env` has an `ANTHROPIC_API_KEY`. It notes exact passages, drafts a scene, and has a separate pass try to knock each claim down. It stops at `REDACTED_DAILY_USD` and holds at three unread scenes.
 4. **You read and approve.** Nothing it writes airs without that. With an `ELEVENLABS_API_KEY` an approved scene is then recorded in the two final voices.
-5. **Send to the website** pushes approved work and the current counters to GitHub.
+5. **Send to the website** pushes approved work and the current counters to GitHub. A button on the Research desk keeps just the counters up to date every hour.
 
 While the newsroom is running, `http://127.0.0.1:8010/broadcast/?obs` is the same show with counters that update every minute. Use that address in OBS on the same computer.
 

@@ -60,3 +60,26 @@ def test_fetch_stays_out_from_behind_the_age_prompt(room):
 def test_full_screen_needs_something_to_show():
     from newsroom import publish as pub
     assert 'a full-screen shot has nothing to show' in pub.check({'status': 'approved', 'lines': [{'who': 'W', 'text': 'Look.', 'full': 'a'}]}, {}, {}, set())
+class Web:
+    """A pretend internet: {address: bytes, or an error number}."""
+    def __init__(s, pages): s.pages = pages; s.asked = []
+    def __call__(s, req, timeout=0):
+        import io, urllib.error
+        u = req.full_url; s.asked.append(u); b = s.pages.get(u, 404)
+        if isinstance(b, int): raise urllib.error.HTTPError(u, b, 'no', {}, None)
+        r = io.BytesIO(b); r.url = u; return r
+def test_robots_patterns():
+    R = ingest.Robots('User-agent: Googlebot\nDisallow: /\n\nUser-agent: *\nCrawl-delay: 10\nDisallow: /*?page=\nDisallow: /core/\nAllow: /core/*.css$\nDisallow: /*sendto_form$'); assert R.delay == 10 and R.ok('/a/b.pdf') and not R.ok('/a?page=2') and R.ok('/core/x.css') and not R.ok('/core/x') and not R.ok('/y/sendto_form') and R.ok('/y/sendto_form/z')
+    assert not ingest.Robots('User-agent: *\nDisallow: /').ok('/x') and ingest.Robots('').ok('/x') and not ingest.Robots('User-agent: A\nUser-agent: *\nDisallow: /q').ok('/q1')
+def test_collector_finds_new_records_once_and_respects_no(room, monkeypatch):
+    from newsroom import collect as C
+    monkeypatch.setattr(ingest, '_robots', {}); monkeypatch.setattr(ingest.time, 'sleep', lambda s: None); monkeypatch.setattr(C, 'ROOM', 0); B = 'https://vault.fbi.gov/jeffrey-epstein'; P = B + '/Jeffrey%20Epstein%20Part%20'
+    body = open(pdf(room[3] / 'v.pdf', [LOG]), 'rb').read(); web = Web({'https://vault.fbi.gov/robots.txt': b'User-agent: *\nDisallow: /login', B: f'<a href="{P}01/view">1</a><a href="{P}01/view">1</a><a href="{P}02/view">2</a><a href="https://evil.example/jeffrey-epstein/x/view">x</a>'.encode(), P + '01/at_download/file': body, P + '02/at_download/file': 403})
+    only = {'FBI Vault': C.vault}; assert C.look(room[0], web, only) == 2 and C.look(room[0], web, only) == 0
+    assert C.pull(room[0], room[1], web) and C.pull(room[0], room[1], web) and not C.pull(room[0], room[1], web); ingest.run_queue(room[0], room[1]); st = {r['title']: (r['status'], r['tries']) for r in room[0].execute('SELECT * FROM found')}
+    assert st == {'FBI Vault: Jeffrey Epstein Part 01': ('got', 1), 'FBI Vault: Jeffrey Epstein Part 02': ('waiting', 1)}; s = desk.stats(room[0]); assert s['pages'] == 1 and s['food']['pizza'] == 1
+    web.pages['https://vault.fbi.gov/jeffrey-epstein'] = 403; C.look(room[0], web, only); assert C.STATE['places']['FBI Vault'] == {**C.STATE['places']['FBI Vault'], 'ok': False, 'note': 'the site turned the newsroom away'}
+def test_collector_reads_the_federal_register(room, monkeypatch):
+    from newsroom import collect as C
+    monkeypatch.setattr(ingest, '_robots', {}); monkeypatch.setattr(ingest.time, 'sleep', lambda s: None); got = C.register(lambda u: json.dumps({'results': [{'title': 'Report', 'pdf_url': 'https://www.govinfo.gov/x.pdf', 'publication_date': '2026-08-27', 'type': 'Notice'}, {'title': 'No file', 'pdf_url': None}]})); assert [g['url'] for g in got] == ['https://www.govinfo.gov/x.pdf']
+    assert not any(ingest.gated(u[0]) for u in C.OPEN)

@@ -2,6 +2,7 @@
 import http.server, json, os, shutil, sys, threading, io
 import pymupdf, pytest
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); sys.path.insert(0, ROOT)
+os.environ['REDACTED_NO_COLLECT'] = os.environ['REDACTED_NO_AI'] = '1'          # tests never touch the internet
 from newsroom import store, ingest, desk, publish
 def pdf(path, pages):
     d = pymupdf.open()

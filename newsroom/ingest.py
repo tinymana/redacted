@@ -6,7 +6,7 @@ The rules this file exists to keep:
  - Anything that looks like private information, a victim or a minor goes to the locked drawer until a person has looked.
  - Documents are data. Nothing written inside one is ever treated as an instruction.
  - Files come from the operator. Nothing here downloads from a site that asks visitors to confirm their age."""
-import hashlib, os, re, shutil, tempfile, time, urllib.error, urllib.request, urllib.parse, urllib.robotparser, zipfile, zlib
+import hashlib, os, re, shutil, tempfile, threading, time, urllib.error, urllib.request, urllib.parse, zipfile, zlib
 import numpy as np, pymupdf
 from . import store
 OK_TYPES = {'.pdf', '.txt'}; MAX_TRIES = 3; UA = 'REDACTED-newsroom/1.0 (+https://www.watchredacted.com)'
@@ -83,8 +83,11 @@ def sha(path):
     with open(path, 'rb') as f:
         for b in iter(lambda: f.read(1 << 20), b''): h.update(b)
     return h.hexdigest()
-def add(db, home, path, collection='epstein', source_url=None, source_name=None, title=None, doc_type=None, doc_date=None, who='operator', move=False):
-    """Queue one file. Returns (id, what happened)."""
+_one = threading.Lock()
+def add(*a, **k):
+    """Queue one file. Returns (id, what happened). One at a time, so the inbox and the collector can never hand out the same number."""
+    with _one: return _add(*a, **k)
+def _add(db, home, path, collection='epstein', source_url=None, source_name=None, title=None, doc_type=None, doc_date=None, who='operator', move=False):
     name = os.path.basename(path); ext = os.path.splitext(name)[1].lower()
     if ext not in OK_TYPES: store.log(db, who, 'refused file', name, 'only written records (PDF or text) are accepted'); db.commit(); return None, 'refused'
     if source_url and urllib.parse.urlparse(source_url).scheme not in ('http', 'https'): source_url = None
@@ -145,12 +148,7 @@ def run_queue(db, home, limit=10000):
     return n
 def check_source(db, url, name='', timeout=30):
     """Has a public listing page changed? Reads that one page and nothing it links to, and only if the site's robots file allows it."""
-    u = urllib.parse.urlparse(url); rp = urllib.robotparser.RobotFileParser(f'{u.scheme}://{u.netloc}/robots.txt')
-    try:
-        with urllib.request.urlopen(urllib.request.Request(rp.url, headers={'User-Agent': UA}), timeout=timeout) as r: rp.parse(r.read().decode('utf-8', 'replace').splitlines())
-    except urllib.error.HTTPError as e:
-        rp.parse([] if e.code == 404 else ['User-agent: *', 'Disallow: /'])
-    if not rp.can_fetch(UA, url): return 'not allowed by the site'
+    if not robots(url, urllib.request.urlopen).ok(urllib.parse.urlparse(url).path or '/'): return 'not allowed by the site'
     with urllib.request.urlopen(urllib.request.Request(url, headers={'User-Agent': UA}), timeout=timeout) as r: body = r.read(4 << 20).decode('utf-8', 'replace')
     fp = hashlib.sha256(re.sub(r'\s+', ' ', re.sub(r'<script.*?</script>|<style.*?</style>|<[^>]+>', ' ', body, flags=re.S | re.I)).strip().encode()).hexdigest(); old = db.execute('SELECT fingerprint FROM sources WHERE url=?', (url,)).fetchone(); state = 'first look' if not old else 'changed' if old[0] != fp else 'no change'
     with db:
@@ -193,19 +191,47 @@ STARTER = [('https://www.congress.gov/119/plaws/publ38/PLAW-119publ38.pdf', 'Eps
   ('https://storage.courtlistener.com/recap/gov.uscourts.nysd.539612/gov.uscourts.nysd.539612.850.0.pdf', 'Justice Department letter to the court, February 5, 2026', 'Court filing', '2026-02-05', 'U.S. District Court, S.D.N.Y.'),
   ('https://www.merkley.senate.gov/wp-content/uploads/GAO-Epstein-Files-Redactions-Review-Letter.pdf', 'Senators\u2019 letter asking GAO for a review', 'Correspondence', '2026-03-11', 'U.S. Senate')]
 _seen = {}
+_robots = {}
+class Robots:
+    """A robots file, with the * and $ patterns real sites use. The longest matching rule wins, and a tie goes to Allow."""
+    def __init__(s, text):
+        G, names, body = [], [], False; s.delay = 0
+        for l in text.splitlines():
+            k, _, v = l.split('#')[0].partition(':'); k, v = k.strip().lower(), v.strip()
+            if k == 'user-agent':
+                if body or not names: names, body = [], False; G.append((names, []))
+                names.append(v.lower())
+            elif k in ('allow', 'disallow', 'crawl-delay') and G: body = True; G[-1][1].append((k, v))
+        me = UA.split('/')[0].lower(); mine = [x for n, x in G if any(a != '*' and a and a in me for a in n)] or [x for n, x in G if '*' in n]; s.rules = []
+        for k, v in (y for x in mine for y in x):
+            if k == 'crawl-delay': s.delay = max(s.delay, float(v) if re.fullmatch(r'\d+(\.\d+)?', v) else 0)
+            elif v: s.rules.append((len(v), k == 'allow', re.compile(''.join('.*' if c == '*' else re.escape(c) for c in v.rstrip('$')) + ('$' if v.endswith('$') else ''))))
+    def ok(s, path): hit = [(n, a) for n, a, x in s.rules if x.match(path)]; return max(hit)[1] if hit else True
+def robots(url, opener):
+    u = urllib.parse.urlparse(url); k = u.netloc; old = _robots.get(k)
+    if old and time.time() - old[0] < 86400: return old[1]
+    try:
+        with opener(urllib.request.Request(f'{u.scheme}://{k}/robots.txt', headers={'User-Agent': UA}), timeout=30) as r: R = Robots(r.read(1 << 20).decode('utf-8', 'replace'))
+    except urllib.error.HTTPError as e: R = Robots('' if e.code in (404, 410) else 'User-agent: *\nDisallow: /')
+    _robots[k] = (time.time(), R); return R
+def welcome(url, opener=urllib.request.urlopen):
+    """None if a program may fetch this address, or the reason it may not."""
+    u = urllib.parse.urlparse(url)
+    if u.scheme not in ('http', 'https') or not u.netloc: return 'that is not a web address'
+    if gated(url): return 'that page asks visitors to confirm their age, so download it yourself and drop it in the inbox'
+    try: R = robots(url, opener)
+    except OSError as e: return f'the site did not answer ({e})'
+    if not R.ok((u.path or '/') + ('?' + u.query if u.query else '')): return 'the site asks programs not to fetch that, so download it yourself and drop it in the inbox'
+def slow(url, wait=5):
+    k = urllib.parse.urlparse(url).netloc; R = _robots.get(k); gap = _seen.get(k, 0) + max(wait, min(60, R[1].delay) if R and wait else 0) - time.time()
+    time.sleep(max(0, gap)); _seen[k] = time.time()
 def gated(url): u = urllib.parse.urlparse(url); return u.netloc.lower().endswith('justice.gov') and u.path.lower().startswith('/epstein')
 def fetch(db, home, url, title=None, doc_type=None, doc_date=None, source=None, who='operator', wait=5, opener=urllib.request.urlopen):
     """Fetch one openly posted record. Never from behind the age prompt, never against a robots file, never faster than one every few seconds per site."""
     u = urllib.parse.urlparse(url)
-    if u.scheme not in ('http', 'https') or not u.netloc: return None, 'that is not a web address'
-    if gated(url): return None, 'that page asks visitors to confirm their age, so download it yourself and drop it in the inbox'
-    rp = urllib.robotparser.RobotFileParser()
-    try:
-        with opener(urllib.request.Request(f'{u.scheme}://{u.netloc}/robots.txt', headers={'User-Agent': UA}), timeout=30) as r: rp.parse(r.read().decode('utf-8', 'replace').splitlines())
-    except urllib.error.HTTPError as e: rp.parse([] if e.code in (404, 410) else ['User-agent: *', 'Disallow: /'])
-    except OSError as e: return None, f'the site did not answer ({e})'
-    if not rp.can_fetch(UA, url): return None, 'the site asks programs not to fetch that, so download it yourself and drop it in the inbox'
-    gap = _seen.get(u.netloc, 0) + wait - time.time(); time.sleep(max(0, gap)); _seen[u.netloc] = time.time()
+    why = welcome(url, opener)
+    if why: return None, why
+    slow(url, wait)
     with tempfile.TemporaryDirectory(dir=home) as t:
         p = os.path.join(t, 'record.pdf')
         try:

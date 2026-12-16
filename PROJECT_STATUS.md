@@ -23,6 +23,7 @@
 - Producer dashboard with password, approval, emergency stop, corrections and a full log
 
 **Phase 3, the research desk** (tested with a stand-in for Claude, never yet with a real key)
+- The collector: finds and fetches new public records every six hours from the FBI Vault, Federal Register, House Oversight Committee and a short official list
 - Drop-in inbox for folders and zips, and a fetcher for openly posted PDFs that obeys robots rules and refuses age-gated pages
 - Reader, writer and a separate checker, with a daily spending limit checked before every request
 - Notes must match the page word for word. Private details are masked, and the locked drawer is never sent
@@ -32,7 +33,7 @@
 ## Choices that differ from the brief
 
 - **Plain web pages instead of React, and one database file instead of PostgreSQL and Redis.** This matches the other channels and runs on one PC with nothing to install but Python.
-- **No automatic downloads from justice.gov.** The library asks visitors to confirm their age. You download, the newsroom imports. It can check whether the listing page changed.
+- **No automatic downloads from the Justice Department library.** It asks visitors to confirm their age, its robots file asks programs not to page through its lists, and it no longer offers zip files. Mirror sites are not used, because they can still hold pages that were taken down to protect survivors.
 - **The Naughty List counts paperwork, never people.** Section 8 of the brief rules out suspect rankings.
 
 ## Not built yet
@@ -45,5 +46,5 @@
 
 - A real iPhone or iPad, and real graphics hardware. All checks ran on a software renderer
 - Any real DOJ document. Every record used in testing was invented
-- The research desk with a real Claude key, recording through the ElevenLabs API, the Windows and Mac launchers on a real machine, and "Send to the website" against GitHub
-- Fetching the five starter records. This build environment can't reach those sites
+- The research desk with a real Claude key, recording through the ElevenLabs API, the Mac launcher, and "Send to the website" against GitHub
+- The collector against the real sites. This build environment can't reach them, and a site may still turn programs away
