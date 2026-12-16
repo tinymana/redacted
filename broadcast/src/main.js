@@ -17,13 +17,13 @@ function screens(t) { for (const [K, k] of [['A', 'a'], ['B', 'b']]) { let ref =
 export function draw(t, o = {}) {
   const shot = shotAt(plan, t), hideRoom = shot.cam === 'document' || seg.kind === 'ident' || (seg.id === 'open' && t < 11.4)
   screens(t); if (!hideRoom) { S.dress(t); for (const w of 'WV') hosts[w].pose(actors[w](t, hosts[w])); const c = $('c'); S.render(shot, t, c.width, c.height) }
-  overlay(seg, t, { claims, docs, stats, shot, captions: caps, repeat: o.repeat, now: now() })
+  overlay(seg, t, { claims, docs, stats, shot, captions: caps, repeat: o.repeat, now: film ? Date.parse('2026-12-16T08:00:00Z') + t * 1000 : now() })
 }
 let seekAt = -9e9, tries = 0, lead = .05
 let dpr = Math.min(devicePixelRatio || 1, phone ? 1.6 : 1.5), slow = 0, lastT = 0
 function size() { const w = Math.round($('tv').clientWidth * dpr), h = Math.round($('tv').clientHeight * dpr); if (w > 4) S.R.setSize(Math.min(w, 1920), Math.min(h, 1080), false) }
 function tick(ms) {
-  requestAnimationFrame(tick); if (!S) return; const p = where()
+  requestAnimationFrame(tick); if (!S || document.hidden && !OBS || ms - lastT < 30) return; const p = where()   // 30 frames a second, like television, and easier on a phone
   if (seg?.id !== p.item.id) { if (want !== p.item.id) { want = p.item.id; getSeg(want).then(s => { use(s); lost = 0 }).catch(() => { want = ''; lost++ }) } if (!seg) return }
   const same = seg.id === p.item.id, t = same ? p.t : seg.dur - .01; draw(t, p)
   if (on && same && audio.readyState > 1 && t < seg.dur - .4) {
@@ -32,7 +32,7 @@ function tick(ms) {
     if (audio.seeking) seekAt = ms; else { if (Math.abs(drift) < .32) tries = 0; if (Math.abs(drift) > .32 && ms - seekAt > 1200 * (1 + tries)) { lead = tries ? Math.min(1.5, Math.max(0, lead + drift * .8)) : lead; audio.currentTime = Math.min(seg.dur - .1, t + lead); seekAt = ms; tries = Math.min(tries + 1, 8) } }
   }
   // if this device can't keep up, draw fewer pixels rather than fewer frames
-  const d = ms - lastT; lastT = ms; if (d < 400) { slow += ((d > 40 ? 1 : 0) - slow) * .02; if (slow > .6 && dpr > .7) { dpr = Math.max(.7, dpr * .82); slow = .2; size() } }
+  const d = ms - lastT; lastT = ms; if (d < 400) { slow += ((d > 52 ? 1 : 0) - slow) * .03; if (slow > .6 && dpr > .7) { dpr = Math.max(.7, dpr * .82); slow = .2; size() } }
 }
 function button() { const b = $('sound'); b.classList.toggle('on', on); b.textContent = on ? 'Mute' : 'Tap for sound' }
 $('sound').onclick = () => { on = !on; if (on) { try { if (navigator.audioSession) navigator.audioSession.type = 'playback' } catch {} const p = where(); if (seg?.id === p.item.id) { try { audio.currentTime = p.t } catch {} } audio.muted = false; audio.play().catch(() => {}) } else audio.pause(); button() }

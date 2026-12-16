@@ -13,7 +13,7 @@ export async function loadPuppet(base, who) {
     if (mat === 'Chestnut') m.color.multiplyScalar(.55)
     if (mat === 'Porcelain') { m.roughness = .3 } if (mat === 'Ink' && /Pupil/.test(o.name)) m.roughness = .12
     if (kind === 'nap') { m.roughness = 1; m.color.multiplyScalar(1.12) } else if (CLOTH[mat]) cloth(m, o, CLOTH[mat])
-    o.material = m; o.castShadow = kind !== 'nap'; o.receiveShadow = true; o.frustumCulled = false })
+    o.material = m; o.castShadow = kind === 'body'; o.receiveShadow = true; o.frustumCulled = false })
   root.position.set(who === 'W' ? -1.041 : 1.041, -1.075, 0); root.rotation.y = who === 'W' ? .166 : -.166
   // eyelids: felt shells that sit clear of the eye and pupil, so a blink really closes
   const lids = {}
