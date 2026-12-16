@@ -1,7 +1,7 @@
 // Titles, lower thirds, evidence badges, captions. All drawn from the clock so everyone sees them land together.
 import { drawPaper, parseRef, PW, PH } from './paper.js'
 const $ = id => document.getElementById(id), clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), ss = (a, b, x) => { x = clamp((x - a) / (b - a)); return x * x * (3 - 2 * x) }, out3 = x => 1 - (1 - clamp(x)) ** 3
-export const EVIDENCE = { GREEN: ['VERIFIED FACT', '#58b96a'], BLUE: ['DOCUMENTED REFERENCE', '#6aa5ea'], YELLOW: ['UNVERIFIED ALLEGATION', '#eccb3e'], ORANGE: ['DISPUTED CLAIM', '#f08a35'], GRAY: ['UNKNOWN OR UNRESOLVED', '#a9aaad'], OPINION: ['OPINION', '#ffffff'] }
+export const EVIDENCE = { GREEN: ['VERIFIED FACT', '#58b96a'], BLUE: ['DOCUMENTED REFERENCE', '#6aa5ea'], YELLOW: ['UNVERIFIED ALLEGATION', '#eccb3e'], ORANGE: ['DISPUTED CLAIM', '#f08a35'], GRAY: ['UNKNOWN OR UNRESOLVED', '#a9aaad'], OPINION: ['OPINION', '#ffffff'], THEORY: ['THEORY, NOT EVIDENCE', '#c9a2f2'] }
 const NAMES = { W: ['Walter Graves', 'The Investigator'], V: ['Vivian Cross', 'The Skeptic'] }
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]))
 let last = {}
@@ -19,9 +19,9 @@ export function overlay(seg, t, ctx) {
   let n = 0, nm = null; for (const w of 'WV') { const f = L.find(x => x.who === w && x.e - x.s > 1.6); if (f && t > f.s + .35 && t < f.s + 4.6) { nm = w; n = ss(f.s + .35, f.s + .75, t) * (1 - ss(f.s + 4.1, f.s + 4.6, t)) } }
   const onDoc = shot.cam === 'document'; if (nm) set('l3', $('l3'), `<b>${NAMES[nm][0]}</b><span>${NAMES[nm][1]}</span>`); $('l3').style.opacity = onDoc ? 0 : n; $('l3').style.clipPath = `inset(0 ${100 - 100 * out3(n)}% 0 0)`
   // evidence color, with the page behind it
-  const c = L.findLast?.(x => (x.claim || x.badge || x.opinion) && t > x.s + .35 && t < Math.max(x.e, x.s + 3.6) + 1.4); let k = 0
-  if (c) { const q = c.claim ? claims[c.claim] : null, cls = c.opinion ? 'OPINION' : q?.class || c.badge, src = q?.source?.[0], d = src && docs[src.doc], end = Math.max(c.e, c.s + 3.6) + 1.4; k = ss(c.s + .35, c.s + .6, t) * (1 - ss(end - .4, end, t))
-    set('ev', $('ev'), `<i></i><div><b>${EVIDENCE[cls][0]}</b>${q ? `<span>${esc(q.text)}</span><em>${esc(src.outside ? src.outside : d ? (d.card ? d.source : `${d.id}, page ${src.page}`) + (d.demo ? ' (fictional)' : '') : src.doc)}</em>` : c.opinion ? `<span>${NAMES[c.who][0]}\u2019s view, not a finding.</span>` : ''}</div>`); $('ev').style.setProperty('--c', EVIDENCE[cls][1]) } $('ev').style.opacity = k
+  const c = L.findLast?.(x => (x.claim || x.badge || x.opinion || x.theory) && t > x.s + .35 && t < Math.max(x.e, x.s + 3.6) + 1.4); let k = 0
+  if (c) { const q = c.claim ? claims[c.claim] : null, cls = c.theory ? 'THEORY' : c.opinion ? 'OPINION' : q?.class || c.badge, src = q?.source?.[0], d = src && docs[src.doc], end = Math.max(c.e, c.s + 3.6) + 1.4; k = ss(c.s + .35, c.s + .6, t) * (1 - ss(end - .4, end, t))
+    set('ev', $('ev'), `<i></i><div><b>${EVIDENCE[cls][0]}</b>${q ? `<span>${esc(q.text)}</span><em>${esc(src.outside ? src.outside : d ? (d.card ? d.source : `${d.id}, page ${src.page}`) + (d.demo ? ' (fictional)' : '') : src.doc)}</em>` : c.theory ? `<span>${NAMES[c.who][0]} is guessing. Nothing here proves it.</span>` : c.opinion ? `<span>${NAMES[c.who][0]}\u2019s view, not a finding.</span>` : ''}</div>`); $('ev').style.setProperty('--c', EVIDENCE[cls][1]) } $('ev').style.opacity = k
   $('ev').style.transform = `translateY(${(1 - out3(k)) * 1.2}cqw)`
   // standing labels
   set('tag', $('tag'), t < seg.pre - .3 && seg.kind !== 'demo' ? '' : seg.status === 'review' ? 'PREVIEW: NOT APPROVED FOR AIR' : seg.kind === 'demo' ? 'PRACTICE FILE: FICTIONAL RECORDS' : seg.kind === 'report' ? 'COMEDY PUPPETS, REAL SOURCES' : 'AI-GENERATED PRESENTERS')

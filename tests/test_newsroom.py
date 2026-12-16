@@ -94,3 +94,6 @@ def test_opinions_are_labelled_follow_facts_and_never_name_people():
     D, C = {'X': {}}, {'c': {'source': [{'doc': 'X'}]}}; F = {'text': 'Late.', 'claim': 'c'}; chk = lambda lines, **k: publish.check({'status': 'approved', 'lines': lines, 'disclaimer': 'x', **k}, D, C, set())
     assert chk([F, {'text': 'My opinion. That was slow.', 'opinion': True}]) == []
     assert chk([{'text': 'That was slow.', 'opinion': True}, F]); assert chk([F, {'text': 'Slow.', 'opinion': True}], disclaimer=''); assert chk([F, {'text': 'I think Pat Example hid it.', 'opinion': True}]); assert chk([{**F, 'opinion': True}])
+def test_a_theory_is_always_answered():
+    D, C = {'X': {}}, {'c': {'source': [{'doc': 'X'}]}}; F = {'who': 'V', 'text': 'Late.', 'claim': 'c'}; T = {'who': 'W', 'text': 'It was a signal.', 'theory': True}; chk = lambda lines: publish.check({'status': 'approved', 'lines': lines, 'disclaimer': 'x'}, D, C, set())
+    assert chk([F, T, {'who': 'V', 'text': 'It was a dollar.'}]) == []; assert 'a theory goes unanswered' in chk([F, T]); assert chk([T, F]); assert chk([F, {**T, 'text': 'Pat Example did it.'}, F])

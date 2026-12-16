@@ -40,6 +40,8 @@ Set `REDACTED_HOME` to a folder outside this repository first (see `.env.example
 2. Record it: `python tools/voice.py --engine kokoro my-segment` (free scratch voices), `--engine takes` (the recorded takes in `takes/`) or `--engine eleven` (records new lines, needs your ElevenLabs key). Needs `numpy scipy soundfile` and ffmpeg.
 3. `python -m newsroom.publish`, then push.
 
+How the hosts talk is in `content/CHARACTERS.md`. A theory line (`"theory": true`) gets a THEORY label and must be answered by the other host within two lines.
+
 An opinion line (`"opinion": true`) gets an OPINION label. It must follow a sourced fact, carry no claim of its own, and never name a person.
 
 A segment airs only if it is approved, recorded, matches its recording, and every record behind it is still public.

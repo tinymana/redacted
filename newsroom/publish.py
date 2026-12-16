@@ -21,15 +21,18 @@ def check(seg, docs, claims, withdrawn):
     why = []
     if seg.get('status') != 'approved': why.append('waiting for approval')
     used = set(seg.get('documents', []))
-    if any(l.get('opinion') for l in seg.get('lines', [])):                     # an opinion must be labelled, stand on facts already shown, and never be about a named person
-        if not seg.get('disclaimer'): why.append('opinions need the on-screen disclaimer')
+    L = seg.get('lines', []); takes = [l for l in L if l.get('opinion') or l.get('theory')]
+    if takes:                                                                  # opinions and theories: labelled, after a fact, about no one by name. Walter never gets the last word on a theory
+        if not seg.get('disclaimer'): why.append('opinions and theories need the on-screen disclaimer')
         shown = False
-        for l in seg['lines']:
+        for i, l in enumerate(L):
             shown = shown or bool(l.get('claim'))
-            if not l.get('opinion'): continue
-            if l.get('claim'): why.append('a line is marked both fact and opinion')
-            if not shown: why.append('an opinion comes before any fact')
-            if NAMED.search(l['text']): why.append('an opinion names a person')
+            if l not in takes: continue
+            n = 'a theory' if l.get('theory') else 'an opinion'
+            if l.get('claim'): why.append(f'a line is marked both fact and {n[2:].strip()}')
+            if not shown: why.append(f'{n} comes before any fact')
+            if NAMED.search(l['text']): why.append(f'{n} names a person')
+            if l.get('theory') and not any(x['who'] != l['who'] for x in L[i + 1:i + 3]): why.append('a theory goes unanswered')
     for l in seg.get('lines', []):
         for k in ('a', 'b'):
             if l.get(k): used.add(l[k].split(':')[0])
