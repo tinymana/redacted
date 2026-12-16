@@ -9,13 +9,13 @@
 | Two source screens | in the set | Show the record being discussed |
 | Titles, lower thirds, evidence badges, idents | drawn in code | `broadcast/src/graphics.js` |
 | Music, stings, room tone, effects | `tools/sound.py` | Original, made from scratch. Nothing to license |
+| Voices | `takes/` | ElevenLabs: Walter `toxRBapw7VdImQrhP9Nf`, Vivian `uvpL3sQOTBwJjLxNwPER`. One file per line, named by its words |
 | Typefaces | `assets/fonts/` | Public Sans and Courier Prime, both open licence (OFL) |
 
 ## Still needed
 
 | Asset | Why |
 | --- | --- |
-| Final voices for Walter and Vivian | What is there now is a free scratch voice |
 | Evidence board and archive room sets | The bunker has neither. The board lives on the website, and the rear interview room stands in for the archive |
 | Standing poses, coffee mug, folders to hold | Not in the Blender file. The hosts stay seated |
 

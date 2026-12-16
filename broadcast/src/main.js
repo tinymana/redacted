@@ -10,8 +10,8 @@ document.body.classList.toggle('obs', OBS || film)
 const now = () => Date.now() + off
 let t0 = null                                                                  // previews run on their own clock
 function where() { if (!ONE) return position(rundown, now()); const d = cache[ONE]?.dur || 60; t0 ??= now() - (+Q.get('at') || 0) * 1000; return { item: { id: ONE }, t: ((now() - t0) / 1000) % d, repeat: false } }
-async function getSeg(id) { return cache[id] ??= await json(`segments/${id}.json`) }
-function use(s) { seg = s; plan = direct(s); actors = { W: makeActor(s, 'W'), V: makeActor(s, 'V') }; screenKey = {}; resetGraphics(); if (!film) { audio.src = `../media/${s.id}.mp3`; audio.load() } }
+async function getSeg(id) { return cache[id] ??= await json(`segments/${id}.json`, { cache: "no-cache" }) }
+function use(s) { seg = s; plan = direct(s); actors = { W: makeActor(s, 'W'), V: makeActor(s, 'V') }; screenKey = {}; resetGraphics(); if (!film) { audio.src = `../media/${s.id}.mp3?v=${s.voice || 0}${s.dur}`; audio.load() } }
 const paperCv = { A: document.createElement('canvas'), B: document.createElement('canvas') }
 function screens(t) { for (const [K, k] of [['A', 'a'], ['B', 'b']]) { let ref = null; for (const l of seg.lines) { if (l.s - .1 > t) break; if (l[k]) ref = l[k]; if (l.badge) ref = '!' + l.badge } if (screenKey[K] === ref) continue; screenKey[K] = ref; const r = parseRef(ref), d = r && docs[r.doc]; if (!d) { drawIdle(paperCv[K], ref?.[0] === '!' ? EVIDENCE[ref.slice(1)] : null); S.setScreen(K, paperCv[K]); continue } drawPaper(paperCv[K], d, r.page, { mark: r.mark, sealed: r.sealed, stats }); S.setScreen(K, paperCv[K]) } }
 export function draw(t, o = {}) {

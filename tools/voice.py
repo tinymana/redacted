@@ -1,6 +1,7 @@
 """Records a segment: voices, room, music, lip-sync track and timing.
    python tools/voice.py --engine kokoro   [segment ids]     free scratch voices on this computer
    python tools/voice.py --engine eleven   [segment ids]     ElevenLabs (ELEVENLABS_API_KEY, WALTER_VOICE_ID, VIVIAN_VOICE_ID)
+   python tools/voice.py --engine takes    [segment ids]     the ElevenLabs takes already saved in takes/ (free)
 Every line is cached, so nothing is paid for twice. Only segments marked approved go into the rundown."""
 import argparse, glob, hashlib, json, os, subprocess, sys, urllib.request
 import numpy as np, soundfile as sf
@@ -8,7 +9,7 @@ from scipy.signal import resample_poly, butter, sosfilt
 sys.path.insert(0, os.path.dirname(__file__)); import sound as S
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); os.chdir(ROOT)
 SR = S.SR; FPS = 50
-ap = argparse.ArgumentParser(); ap.add_argument('--engine', default='kokoro', choices=['kokoro', 'eleven']); ap.add_argument('ids', nargs='*'); A = ap.parse_args()
+ap = argparse.ArgumentParser(); ap.add_argument('--engine', default='kokoro', choices=['kokoro', 'eleven', 'takes']); ap.add_argument('ids', nargs='*'); A = ap.parse_args()
 def to44(a, sr):
     a = np.asarray(a, np.float64); a = a.mean(1) if a.ndim > 1 else a
     g = np.gcd(SR, sr); return resample_poly(a, SR // g, sr // g)
@@ -27,9 +28,13 @@ def post(url, body, head={}):
     with urllib.request.urlopen(r, timeout=180) as f: return f.read()
 def eleven(who, text, mood):
     v = os.environ[{'W': 'WALTER_VOICE_ID', 'V': 'VIVIAN_VOICE_ID'}[who]]
-    raw = post(f'https://api.elevenlabs.io/v1/text-to-speech/{v}?output_format=pcm_24000', {'text': text, 'model_id': os.environ.get('ELEVEN_MODEL', 'eleven_v3')}, {'xi-api-key': os.environ['ELEVENLABS_API_KEY']})
+    raw = post(f'https://api.elevenlabs.io/v1/text-to-speech/{v}?output_format=pcm_24000', {'text': text, 'model_id': os.environ.get('ELEVEN_MODEL', 'eleven_v4')}, {'xi-api-key': os.environ['ELEVENLABS_API_KEY']})
     return np.frombuffer(raw, '<i2') / 32768, 24000
+def take(who, text): return f'takes/{hashlib.sha1((who + "|" + text).encode()).hexdigest()[:16]}.mp3'
 def line(who, text, mood):
+    if A.engine == 'takes':                                                    # named by its words, so a rewritten line can never play an old take
+        if not os.path.exists(take(who, text)): raise SystemExit(f'No take for {who}: {text}')
+        a, sr = sf.read(take(who, text)); return to44(a, sr)
     extra = {'kokoro': 'k3', 'eleven': os.environ.get({'W': 'WALTER_VOICE_ID', 'V': 'VIVIAN_VOICE_ID'}[who], '')}[A.engine]
     p = f'cache/voice/{hashlib.sha1("|".join((A.engine, extra, who, mood or "", text)).encode()).hexdigest()}.wav'
     if not os.path.exists(p):
@@ -40,7 +45,7 @@ def line(who, text, mood):
     return sf.read(p)[0]
 def treat(a, who):
     a = sosfilt(butter(2, 75 if who == 'W' else 110, 'high', fs=SR, output='sos'), a)
-    if who == 'W': a = .82 * a + .18 * np.tanh(a * 5) * .35           # a little gravel
+    if who == 'W' and A.engine == 'kokoro': a = .82 * a + .18 * np.tanh(a * 5) * .35           # a little gravel
     rms = np.sqrt(np.mean(a[np.abs(a) > .02] ** 2)) if (np.abs(a) > .02).any() else 1
     a = a * .125 / rms; n = int(.004 * SR); a[:n] *= np.linspace(0, 1, n); a[-n:] *= np.linspace(1, 0, n)
     return np.tanh(a * 1.15) / 1.15
@@ -71,12 +76,12 @@ def build(seg, idx):
         if o.get('a') or o.get('b'): S.put(b, max(0, o['s'] - .15), S.paper(.5, .5), -.4 if o.get('a') else .4)
         if o.get('claim') or o.get('badge'): S.put(b, o['s'] + .35, S.thunk(.16), .2)
     encode(b, f'media/{seg["id"]}.mp3')
-    d = {k: v for k, v in seg.items() if k != 'lines'}; d.update(pre=pre, dur=dur, voice={'kokoro': 'scratch', 'eleven': 'elevenlabs'}[A.engine], lines=out, mouth={w: mouth(tr[w][:int(dur * SR)]) for w in 'WV'})
+    d = {k: v for k, v in seg.items() if k != 'lines'}; d.update(pre=pre, dur=dur, voice={'kokoro': 'scratch', 'eleven': 'elevenlabs', 'takes': 'elevenlabs'}[A.engine], lines=out, mouth={w: mouth(tr[w][:int(dur * SR)]) for w in 'WV'})
     os.makedirs('data/segments', exist_ok=True); json.dump(d, open(f'data/segments/{seg["id"]}.json', 'w'), ensure_ascii=False, separators=(',', ':')); print(seg['id'], dur, 's', flush=True)
 ORDER = json.load(open('content/schedule.json'))['order']
 segs = {os.path.basename(p)[:-5]: json.load(open(p)) for p in glob.glob('content/segments/*.json')}
 os.makedirs('cache', exist_ok=True)
 for i in (A.ids or list(segs)):
     if i != 'ident': build(segs[i], ORDER.index(i) if i in ORDER else 6)
-if not A.ids or 'ident' in A.ids:
+if (not A.ids and A.engine != 'takes') or 'ident' in A.ids:
     encode(S.ident() * .8, 'media/ident.mp3'); json.dump({'id': 'ident', 'show': 'STATION IDENTIFICATION', 'title': 'REDACTED', 'kind': 'ident', 'status': 'approved', 'pre': 0, 'dur': 9.0, 'lines': [], 'mouth': {'W': '', 'V': ''}}, open('data/segments/ident.json', 'w'))

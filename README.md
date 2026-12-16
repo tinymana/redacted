@@ -37,7 +37,7 @@ Set `REDACTED_HOME` to a folder outside this repository first (see `.env.example
 ## Change or add a segment
 
 1. Edit or add a file in `content/segments/`, and put its id in `content/schedule.json`.
-2. Record it: `python tools/voice.py --engine kokoro my-segment` (free scratch voices) or `--engine eleven` (final voices). Needs `numpy scipy soundfile` and ffmpeg.
+2. Record it: `python tools/voice.py --engine kokoro my-segment` (free scratch voices), `--engine takes` (the recorded takes in `takes/`) or `--engine eleven` (records new lines, needs your ElevenLabs key). Needs `numpy scipy soundfile` and ffmpeg.
 3. `python -m newsroom.publish`, then push.
 
 A segment airs only if it is approved, recorded, matches its recording, and every record behind it is still public.
