@@ -1,10 +1,11 @@
 """Turns approved work into what the website and the broadcast read (the data/ folder).
    python -m newsroom.publish
 Nothing reaches the air unless its segment is approved and every record behind it is approved and still public."""
-import glob, json, os, datetime
+import glob, json, os, re, datetime
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 NAUGHTY = [('bars', 'Black bars, no reason on the page'), ('withdrawn', 'Files pulled after release'), ('unreadable', 'Scans nobody can read'), ('missing', 'Missing pages'),
            ('mail', 'Checks to the wrong address'), ('heading', 'Misleading column headings'), ('stapler', 'Staplers at large')]
+NAMED = re.compile(r"\b(?!Justice Department|Federal Register|White House|United States|Supreme Court|Walter Graves|Vivian Cross)[A-Z][a-z]+\s+(?:[A-Z]\.\s+)?[A-Z][a-z]+\b")
 def load(p, d=None):
     try:
         with open(p, encoding='utf-8') as f: return json.load(f)
@@ -20,6 +21,15 @@ def check(seg, docs, claims, withdrawn):
     why = []
     if seg.get('status') != 'approved': why.append('waiting for approval')
     used = set(seg.get('documents', []))
+    if any(l.get('opinion') for l in seg.get('lines', [])):                     # an opinion must be labelled, stand on facts already shown, and never be about a named person
+        if not seg.get('disclaimer'): why.append('opinions need the on-screen disclaimer')
+        shown = False
+        for l in seg['lines']:
+            shown = shown or bool(l.get('claim'))
+            if not l.get('opinion'): continue
+            if l.get('claim'): why.append('a line is marked both fact and opinion')
+            if not shown: why.append('an opinion comes before any fact')
+            if NAMED.search(l['text']): why.append('an opinion names a person')
     for l in seg.get('lines', []):
         for k in ('a', 'b'):
             if l.get(k): used.add(l[k].split(':')[0])

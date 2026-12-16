@@ -1,0 +1,107 @@
+{
+ "id": "SRC-RULING",
+ "demo": false,
+ "card": true,
+ "title": "Phang v. Blanche, June 25, 2026",
+ "type": "Source card",
+ "source": "U.S. District Court for the District of Columbia",
+ "url": "https://www.courthousenews.com/wp-content/uploads/2026/08/emmet-sullivan-doj-concedes-violation-Epstein-transparency-act-opinion.pdf",
+ "date": "2026-06-25",
+ "pages": [
+  {
+   "head": [
+    "SOURCE CARD",
+    "U.S. DISTRICT COURT, D.C."
+   ],
+   "rows": [
+    {
+     "t": "Preliminary injunction",
+     "big": 1
+    },
+    {
+     "g": 0.4
+    },
+    {
+     "k": [
+      "CASE",
+      "Phang v. Blanche"
+     ]
+    },
+    {
+     "k": [
+      "DATE",
+      "June 25, 2026"
+     ]
+    },
+    {
+     "k": [
+      "STAGE",
+      "Early ruling, under appeal"
+     ],
+     "id": "stage"
+    },
+    {
+     "g": 0.4
+    },
+    {
+     "k": [
+      "PAGE 9",
+      "Foreign-language files not"
+     ],
+     "id": "lang",
+     "span": 2
+    },
+    {
+     "k": [
+      "",
+      "reviewed: \"not practicable\""
+     ]
+    },
+    {
+     "g": 0.3
+    },
+    {
+     "k": [
+      "PAGE 36",
+      "Arguments not answered,"
+     ],
+     "id": "conceded",
+     "span": 2
+    },
+    {
+     "k": [
+      "",
+      "so treated as conceded"
+     ]
+    },
+    {
+     "g": 0.3
+    },
+    {
+     "k": [
+      "PAGE 48",
+      "Bond: $1.00"
+     ],
+     "id": "bond"
+    },
+    {
+     "g": 0.3
+    },
+    {
+     "k": [
+      "DOJ SAYS",
+      "It conceded nothing"
+     ],
+     "id": "doj"
+    },
+    {
+     "g": 0.8
+    },
+    {
+     "t": "Summary by REDACTED. Links on the site.",
+     "small": 1
+    }
+   ]
+  }
+ ]
+}

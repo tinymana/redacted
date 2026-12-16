@@ -128,62 +128,235 @@
     "page": 1,
     "passage": "30 days"
    }
-  ]
- },
- "withhold": {
-  "class": "GREEN",
-  "text": "The law lists what may and may not be withheld.",
-  "source": [
+  ],
+  "links": [
    {
-    "doc": "SRC-LAW",
-    "page": 1,
-    "passage": "Victim identities"
-   }
-  ]
- },
- "pages": {
-  "class": "BLUE",
-  "text": "More than 3 million pages were posted on January 30, 2026.",
-  "source": [
-   {
-    "doc": "SRC-TIME",
-    "page": 1,
-    "passage": "3 million-plus pages"
+    "name": "Public Law 119-38",
+    "url": "https://www.congress.gov/119/plaws/publ38/PLAW-119publ38.htm"
    }
   ]
  },
  "withdrawn": {
   "class": "BLUE",
-  "text": "The department pulled several thousand documents and media files.",
+  "text": "The department pulled several thousand files after survivors’ details were exposed.",
   "source": [
    {
     "doc": "SRC-TIME",
     "page": 1,
     "passage": "Thousands of files pulled"
    }
-  ]
- },
- "library": {
-  "class": "GREEN",
-  "text": "The DOJ library was updated December 11, 2026.",
-  "source": [
+  ],
+  "links": [
    {
-    "doc": "SRC-LIB",
-    "page": 1,
-    "passage": "December 11, 2026"
+    "name": "PBS/AP",
+    "url": "https://www.pbs.org/newshour/politics/government-says-its-fixing-thousands-of-documents-in-epstein-related-files-that-may-have-had-victim-information"
    }
   ]
  },
- "unreleased": {
-  "class": "BLUE",
-  "text": "News reports put the unreleased pages at roughly 2.5 million.",
+ "late": {
+  "class": "GREEN",
+  "text": "The release was not finished by the December 19, 2025 deadline.",
   "source": [
    {
     "doc": "SRC-TIME",
     "page": 1,
-    "passage": null,
-    "outside": "Al Jazeera, December 15, 2026",
+    "passage": "Deadline. Some files posted"
+   }
+  ],
+  "links": [
+   {
+    "name": "PBS/AP",
+    "url": "https://www.pbs.org/newshour/nation/doj-says-it-may-need-a-few-more-weeks-to-finish-release-of-epstein-files"
+   },
+   {
+    "name": "NPR",
+    "url": "https://www.npr.org/2025/12/25/g-s1-103685/doj-says-few-more-weeks-epstein-files"
+   }
+  ]
+ },
+ "met": {
+  "class": "ORANGE",
+  "text": "The department says it has met its obligations. Its critics say it has not.",
+  "source": [
+   {
+    "doc": "SRC-TIME",
+    "page": 1,
+    "passage": "3 million-plus pages"
+   }
+  ],
+  "links": [
+   {
+    "name": "NPR",
+    "url": "https://www.npr.org/2026/01/30/nx-s1-5693904/epstein-files-doj-trump"
+   },
+   {
+    "name": "CBS News",
+    "url": "https://www.cbsnews.com/news/judge-orders-doj-unredact-more-epstein-files-or-explain-why-blanche/"
+   }
+  ]
+ },
+ "half": {
+  "class": "BLUE",
+  "text": "About half of roughly 6 million collected pages were released. DOJ says the rest were duplicates, unrelated or privileged.",
+  "source": [
+   {
+    "doc": "SRC-TIME",
+    "page": 1,
+    "passage": "3 million-plus pages"
+   }
+  ],
+  "links": [
+   {
+    "name": "CBS News",
+    "url": "https://www.cbsnews.com/news/judge-orders-doj-unredact-more-epstein-files-or-explain-why-blanche/"
+   },
+   {
+    "name": "ABC News",
+    "url": "https://www.abcnews.com/US/doj-releasing-additional-material-epstein-files/story?id=129680518"
+   }
+  ]
+ },
+ "unseen": {
+  "class": "GRAY",
+  "text": "The public cannot check what is in the unreleased pages.",
+  "source": [
+   {
+    "doc": "SRC-TIME",
+    "page": 1,
+    "passage": "3 million-plus pages"
+   }
+  ],
+  "links": [
+   {
+    "name": "CBS News",
+    "url": "https://www.cbsnews.com/news/judge-orders-doj-unredact-more-epstein-files-or-explain-why-blanche/"
+   }
+  ]
+ },
+ "lang": {
+  "class": "BLUE",
+  "text": "Foreign-language records were not reviewed for the January release.",
+  "source": [
+   {
+    "doc": "SRC-RULING",
+    "page": 1,
+    "passage": "not practicable"
+   }
+  ],
+  "links": [
+   {
+    "name": "The opinion",
+    "url": "https://www.courthousenews.com/wp-content/uploads/2026/08/emmet-sullivan-doj-concedes-violation-Epstein-transparency-act-opinion.pdf"
+   }
+  ]
+ },
+ "ruling": {
+  "class": "ORANGE",
+  "text": "A judge treated the arguments as conceded. DOJ says it conceded nothing and appealed.",
+  "source": [
+   {
+    "doc": "SRC-RULING",
+    "page": 1,
+    "passage": "Early ruling, under appeal"
+   }
+  ],
+  "links": [
+   {
+    "name": "The opinion",
+    "url": "https://www.courthousenews.com/wp-content/uploads/2026/08/emmet-sullivan-doj-concedes-violation-Epstein-transparency-act-opinion.pdf"
+   },
+   {
+    "name": "CBS News",
+    "url": "https://www.cbsnews.com/news/judge-orders-doj-unredact-more-epstein-files-or-explain-why-blanche/"
+   }
+  ]
+ },
+ "bond": {
+  "class": "BLUE",
+  "text": "The court set a bond of $1.00.",
+  "source": [
+   {
+    "doc": "SRC-RULING",
+    "page": 1,
+    "passage": "Bond: $1.00"
+   }
+  ],
+  "links": [
+   {
+    "name": "The opinion",
+    "url": "https://www.courthousenews.com/wp-content/uploads/2026/08/emmet-sullivan-doj-concedes-violation-Epstein-transparency-act-opinion.pdf"
+   }
+  ]
+ },
+ "notice": {
+  "class": "BLUE",
+  "text": "A redaction notice ran in the Federal Register on August 27, 2026.",
+  "source": [
+   {
+    "doc": "SRC-TIME",
+    "page": 1,
+    "passage": "Redaction notice published"
+   }
+  ],
+  "links": [
+   {
+    "name": "YAC News",
+    "url": "https://www.yacnews.com/justice-department-appeals-order-to-unredact-epstein-files-after-contempt-warning/"
+   }
+  ]
+ },
+ "audit": {
+  "class": "GRAY",
+  "text": "The department’s inspector general is auditing the release. We have not found a finished report.",
+  "source": [
+   {
+    "doc": "SRC-TIME",
+    "page": 1,
+    "passage": "Watchdog opens an audit"
+   }
+  ],
+  "links": [
+   {
+    "name": "AP via U.S. News",
+    "url": "https://www.usnews.com/news/politics/articles/2026-04-23/justice-departments-watchdog-is-reviewing-compliance-with-the-law-mandating-epstein-files-release"
+   }
+  ]
+ },
+ "second": {
+  "class": "GREEN",
+  "text": "A second bill passed the House 419 to 4, then cleared the Senate.",
+  "source": [
+   {
+    "doc": "SRC-TIME",
+    "page": 1,
+    "passage": "Congress passes second bill"
+   }
+  ],
+  "links": [
+   {
+    "name": "Al Jazeera",
     "url": "https://aljazeera.com/news/2026/12/15/us-house-democrats-lay-out-plan-to-renew-epstein-investigation-next-year"
+   },
+   {
+    "name": "Sen. Reed",
+    "url": "https://www.reed.senate.gov/news/releases/to-crack-through-trump-doj-stonewalling-congress-passes-epstein-transparency-act-ii"
+   }
+  ]
+ },
+ "reason": {
+  "class": "GREEN",
+  "text": "Every redaction needs a written justification in the Federal Register.",
+  "source": [
+   {
+    "doc": "SRC-LAW",
+    "page": 1,
+    "passage": "Give a written reason for"
+   }
+  ],
+  "links": [
+   {
+    "name": "Public Law 119-38",
+    "url": "https://www.congress.gov/119/plaws/publ38/PLAW-119publ38.htm"
    }
   ]
  }

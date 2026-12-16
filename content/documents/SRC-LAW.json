@@ -88,6 +88,20 @@
      ]
     },
     {
+     "k": [
+      "MUST",
+      "Give a written reason for"
+     ],
+     "id": "reason",
+     "span": 2
+    },
+    {
+     "k": [
+      "",
+      "every redaction"
+     ]
+    },
+    {
      "g": 0.5
     },
     {

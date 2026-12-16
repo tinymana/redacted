@@ -7,7 +7,8 @@
 - Automatic director with 17 camera setups, including split screen and a full-screen document camera
 - Titles, segment cards, captions, lower thirds, evidence colors with the page behind each claim, repeats labelled, AI disclosure
 - One shared clock. Every viewer and the OBS stream see the same moment. It needs no server
-- 8 segments recorded, 7 cleared to air, about 9 minutes. 1 (the real release) is held for approval
+- 7 segments on air, about 9 minutes. The first real investigation, "Thirty Days", is written and waiting for approval. It is kept out of this public repository until then
+- Opinion lines are labelled on screen, must follow a sourced fact, and may not name a person
 - Final voices: "Walter Graves (REDACTED)" and "Vivian Cross (REDACTED)" in ElevenLabs. 133 takes are kept in `takes/`, each checked word for word by speech recognition
 - Website: live player, files with page search, timeline, evidence board, corrections, page counter, the Naughty List
 
@@ -29,7 +30,7 @@
 
 - Phase 3: the AI research agents, automatic script writing, spending limits. Scripts so far were written by hand with Claude
 - Semantic search, viewer questions and voting, picture-in-picture
-- The held `release` segment still has the free scratch voice. Record it once its script is approved
+- Final recording of "Thirty Days", after its script is approved and its facts are rechecked
 - YouTube stream, automatic restart, monitoring, off-site backup
 - Host memory beyond what is in the scripts
 

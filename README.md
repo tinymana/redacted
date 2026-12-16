@@ -21,7 +21,7 @@ A 24-hour puppet newsroom. Walter Graves and Vivian Cross read publicly released
 
 In OBS, add a Browser Source at 1920 x 1080: `https://www.watchredacted.com/broadcast/?obs`. Turn on "Control audio via OBS". The show keeps its own clock, so the stream and the website play the same moment.
 
-Useful addresses: `broadcast/?segment=release` previews one segment, approved or not. Add `&at=30` to start 30 seconds in.
+Useful addresses: `broadcast/?segment=colors` previews one segment, approved or not. Add `&at=30` to start 30 seconds in.
 
 ## Open the producer dashboard
 
@@ -39,6 +39,8 @@ Set `REDACTED_HOME` to a folder outside this repository first (see `.env.example
 1. Edit or add a file in `content/segments/`, and put its id in `content/schedule.json`.
 2. Record it: `python tools/voice.py --engine kokoro my-segment` (free scratch voices), `--engine takes` (the recorded takes in `takes/`) or `--engine eleven` (records new lines, needs your ElevenLabs key). Needs `numpy scipy soundfile` and ffmpeg.
 3. `python -m newsroom.publish`, then push.
+
+An opinion line (`"opinion": true`) gets an OPINION label. It must follow a sourced fact, carry no claim of its own, and never name a person.
 
 A segment airs only if it is approved, recorded, matches its recording, and every record behind it is still public.
 

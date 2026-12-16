@@ -2,16 +2,16 @@
  "id": "SRC-TIME",
  "demo": false,
  "card": true,
- "title": "The release so far",
+ "title": "Thirty days, and after",
  "type": "Source card",
- "source": "U.S. Justice Department; PBS NewsHour and AP; NBC News",
+ "source": "justice.gov, PBS/AP, NPR, CBS News, Al Jazeera",
  "url": "https://www.justice.gov/epstein/doj-disclosures",
- "date": "2026-12-15",
+ "date": "2026-12-16",
  "pages": [
   {
    "head": [
     "SOURCE CARD",
-    "THE RELEASE SO FAR"
+    "THIRTY DAYS, AND AFTER"
    ],
    "rows": [
     {
@@ -19,7 +19,7 @@
      "big": 1
     },
     {
-     "g": 0.5
+     "g": 0.4
     },
     {
      "k": [
@@ -28,25 +28,37 @@
      ]
     },
     {
-     "g": 0.3
+     "g": 0.2
     },
     {
      "k": [
       "DEC 19 2025",
-      "First records posted"
-     ]
+      "Deadline. Some files posted"
+     ],
+     "id": "due"
     },
     {
-     "g": 0.3
+     "g": 0.2
+    },
+    {
+     "k": [
+      "DEC 24 2025",
+      "\"A few more weeks\""
+     ],
+     "id": "late"
+    },
+    {
+     "g": 0.2
     },
     {
      "k": [
       "JAN 30 2026",
       "3 million-plus pages"
-     ]
+     ],
+     "id": "big"
     },
     {
-     "g": 0.3
+     "g": 0.2
     },
     {
      "k": [
@@ -63,19 +75,40 @@
      ]
     },
     {
-     "g": 0.3
+     "g": 0.2
     },
     {
      "k": [
-      "DEC 11 2026",
-      "Library last updated"
-     ]
+      "APR 23 2026",
+      "Watchdog opens an audit"
+     ],
+     "id": "audit"
     },
     {
-     "g": 1
+     "g": 0.2
     },
     {
-     "t": "Sources: justice.gov, PBS/AP, NBC News",
+     "k": [
+      "AUG 27 2026",
+      "Redaction notice published"
+     ],
+     "id": "notice"
+    },
+    {
+     "g": 0.2
+    },
+    {
+     "k": [
+      "DEC 1-2 2026",
+      "Congress passes second bill"
+     ],
+     "id": "two"
+    },
+    {
+     "g": 0.5
+    },
+    {
+     "t": "Summary by REDACTED. Links on the site.",
      "small": 1
     }
    ]
