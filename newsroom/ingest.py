@@ -18,6 +18,12 @@ def stamp(t):
     """The number stamped on a page: alone on one of its first or last lines. A number quoted in a sentence or a footnote is not one."""
     L = [l.strip() for l in t.splitlines() if l.strip()]; m = [x for l in L[-3:] + L[:2] if (x := STAMP.match(l))]; return m[0][1] + m[0][2] if m else None
 READER = '2'                # raise this when the way pages are read changes, and everything is read again
+HOUSE = re.compile(r'HOUSE[ _]OVERSIGHT[ _-]?\d{6}', re.I); HOUSE_PAGE = re.compile(r'(?m)^(\W*HOUSE[ _]OVERSIGHT[ _-]?\d{6}\W*)$')
+def maker(name): return 'U.S. House Oversight Committee' if HOUSE.search(name) else 'U.S. Department of Justice' if BATES.search(name.upper()) else None
+def split_text(t):
+    """The pages of a text file: at form feeds, or after each House Oversight page number, so one private page does not lock a whole book."""
+    if '\f' in t or not HOUSE_PAGE.search(t): return t.split('\f')
+    x = HOUSE_PAGE.split(t); P = [x[i] + x[i + 1] for i in range(0, len(x) - 1, 2)]; return P + ([x[-1]] if x[-1].strip() else [])
 BATES = re.compile(r'\b([A-Z]{3,6})[-_ ]?(\d{6,9})\b')
 PRIVATE = {'social security number': re.compile(r'\b(?!000|666)\d{3}-\d{2}-\d{4}\b'), 'phone number': re.compile(r'(?<!\d)(?:\+?1[ .-]?)?\(?[2-9]\d{2}\)?[ .-]\d{3}[ .-]\d{4}(?!\d)'),
   'email address': re.compile(r'\b[\w.+-]+@(?!usdoj\.gov\b)[\w-]+\.[\w.-]+\b', re.I), 'payment card': re.compile(r'\b(?:\d[ -]?){13,16}\b'), 'date of birth': re.compile(r'\b(?:D\.?O\.?B\.?|date of birth|born on)\b', re.I),
@@ -109,7 +115,7 @@ def process(db, home, i):
     d = db.execute('SELECT * FROM docs WHERE id=?', (i,)).fetchone(); db.execute("UPDATE docs SET status='processing', attempts=attempts+1, error=NULL WHERE id=?", (i,)); db.commit(); p = os.path.join(home, 'files', i + os.path.splitext(d['filename'])[1].lower())
     try:
         if p.endswith('.txt'):
-            with open(p, encoding='utf-8', errors='replace') as f: P = [{'text': t.strip(), 'method': 'text', 'bars': 0, 'hidden': 0, 'codes': reasons(t), 'bates': None, 'photo': 0, 'legible': 1} for t in f.read().split('\f')]
+            with open(p, encoding='utf-8', errors='replace') as f: P = [{'text': t.strip(), 'method': 'text', 'bars': 0, 'hidden': 0, 'codes': reasons(t), 'bates': stamp(t), 'photo': 0, 'legible': 1} for t in split_text(f.read().lstrip('\ufeff'))]
         else:
             with pymupdf.open(p) as pdf:
                 if pdf.needs_pass: raise ValueError('the file is password protected')
@@ -180,7 +186,7 @@ def take_inbox(db, home, limit=200, who='inbox'):
             p = os.path.join(d, f); ext = os.path.splitext(f)[1].lower()
             if f.startswith('.') or ext in ('.crdownload', '.part', '.tmp', '.download') or time.time() - os.path.getmtime(p) < 3: continue      # still arriving
             if ext in OK_TYPES:
-                _, what = add(db, home, p, source_name='U.S. Department of Justice' if BATES.search(f.upper()) else None, who=who, move=True); n += 1
+                _, what = add(db, home, p, source_name=maker(f), who=who, move=True); n += 1
                 if what != 'duplicate': continue
                 os.remove(p); continue                                                                   # an exact copy of a file already kept
             if ext == '.zip' and zipfile.is_zipfile(p):
@@ -191,7 +197,7 @@ def take_inbox(db, home, limit=200, who='inbox'):
                         with tempfile.TemporaryDirectory(dir=home) as t:                                  # the name inside a zip is never used as a path
                             q = os.path.join(t, re.sub(r'[^\w .-]', '_', os.path.basename(m.filename.replace('\\', '/')))[-120:])
                             with z.open(m) as a, open(q, 'wb') as b: shutil.copyfileobj(a, b, 1 << 20)
-                            add(db, home, q, source_name='U.S. Department of Justice' if BATES.search(q.upper()) else None, who=who, move=True); n += 1
+                            add(db, home, q, source_name=maker(os.path.basename(q)), who=who, move=True); n += 1
             os.makedirs(left, exist_ok=True); shutil.move(p, os.path.join(left, f'{int(time.time())}_{f}'))
     return n
 # Public records that sit at an open address, with no age prompt. A start, so the hosts have something real to read on day one.

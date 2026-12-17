@@ -84,3 +84,15 @@ def test_collector_reads_the_federal_register(room, monkeypatch):
     from newsroom import collect as C
     monkeypatch.setattr(ingest, '_robots', {}); monkeypatch.setattr(ingest.time, 'sleep', lambda s: None); got = C.register(lambda u: json.dumps({'results': [{'title': 'Report', 'pdf_url': 'https://www.govinfo.gov/x.pdf', 'publication_date': '2026-08-27', 'type': 'Notice'}, {'title': 'No file', 'pdf_url': None}]})); assert [g['url'] for g in got] == ['https://www.govinfo.gov/x.pdf']
     assert not any(ingest.gated(u[0]) for u in C.OPEN)
+def test_house_oversight_text_zip_is_labelled_and_split_by_page(room, monkeypatch):
+    h = room[1]; n = lambda i: f'HOUSE_OVERSIGHT_0{i}'
+    book = ''.join(f'Plain words about the weather on page {i}.\n{n(10000 + i)}\n' for i in range(1, 8)).replace('page 2.', 'page 2. Write to someone@example.com today.')
+    os.makedirs(os.path.join(h, 'inbox'), exist_ok=True)
+    with zipfile.ZipFile(os.path.join(h, 'inbox', 'TEXT.zip'), 'w') as z: z.writestr('TEXT/001/HOUSE_OVERSIGHT_010001.txt', '\ufeff' + book); z.writestr('IMAGES/001/HOUSE_OVERSIGHT_010001.jpg', b'x')
+    monkeypatch.setattr(ingest.time, 'time', lambda t=__import__('time').time() + 60: t); assert ingest.take_inbox(room[0], h) == 1; ingest.run_queue(room[0], h)
+    d = room[0].execute("SELECT * FROM docs WHERE filename LIKE '%010001%'").fetchone(); assert d['source_name'] == 'U.S. House Oversight Committee' and d['pages'] == 7 and d['status'] == 'quarantine'
+    assert [r[0] for r in room[0].execute('SELECT bates FROM pages WHERE doc=? ORDER BY n', (d['id'],))][0] == 'HOUSE_OVERSIGHT010001'
+    from newsroom import autopilot; autopilot.drawer(room[0])
+    assert [r[0] for r in room[0].execute('SELECT n FROM pages WHERE doc=? AND withheld=0 ORDER BY n', (d['id'],))] == [4, 5, 6, 7]
+    assert not room[0].execute("SELECT 1 FROM flags WHERE doc=? AND kind='missing'", (d['id'],)).fetchone()
+    assert ingest.maker('EFTA00012345.pdf') == 'U.S. Department of Justice' and ingest.maker('notes.txt') is None
