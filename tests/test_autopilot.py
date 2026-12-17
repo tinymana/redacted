@@ -29,7 +29,7 @@ def test_anything_risky_is_skipped_and_nothing_waits(room, line, last, why):
 def test_locked_drawer_keeps_the_page_and_its_neighbours(room):
     i, d = bring(room, pdf(room[3] / 'a.pdf', [A, ['Page two is about chairs and desks'], ['Call 415-555-0134 about the victim'], ['Page four follows it closely'], LOG])); assert d['status'] == 'quarantine'; assert P.drawer(room[0]) == 1 and P.drawer(room[0]) == 0
     assert desk.doc(room[0], i)['status'] == 'review' and [r['n'] for r in room[0].execute('SELECT n FROM pages WHERE doc=? AND withheld=1 ORDER BY n', (i,))] == [2, 3, 4]; f = Fake(); R.read_one(room[0], i, f); t = json.dumps(f.sent); assert 'lamps' in t and 'victim about' not in t and 'chairs' not in t and 'closely' not in t
-    j, d = bring(room, pdf(room[3] / 'b.pdf', [['Write to someone@example.com at once']])); assert P.drawer(room[0]) == 0 and desk.doc(room[0], j)['status'] == 'quarantine'
+    j, d = bring(room, pdf(room[3] / 'b.pdf', [['His passport number 5551234 is in the file']])); assert P.drawer(room[0]) == 0 and desk.doc(room[0], j)['status'] == 'quarantine'
 def test_a_failed_recording_waits_an_hour_and_the_day_has_a_limit(room, monkeypatch):
     os.makedirs(f'{room[2]}/media', exist_ok=True); setup(room); f = Fake(notes=NOTES, title='Forty lamps'); d = Desk(room[2], 'out of credits'); go(room, f, d); assert len(d.said) == 1 and 'out of credits' in P.STATE['doing'] and d.sent == []; go(room, f, d); assert len(d.said) == 1
     monkeypatch.setenv('REDACTED_NEW_SCENES_A_DAY', '1'); go(room, f, d); assert "Today's writing" in P.STATE['doing'] or len(d.said) == 1

@@ -86,7 +86,7 @@ def test_collector_reads_the_federal_register(room, monkeypatch):
     assert not any(ingest.gated(u[0]) for u in C.OPEN)
 def test_house_oversight_text_zip_is_labelled_and_split_by_page(room, monkeypatch):
     h = room[1]; n = lambda i: f'HOUSE_OVERSIGHT_0{i}'
-    book = ''.join(f'Plain words about the weather on page {i}.\n{n(10000 + i)}\n' for i in range(1, 8)).replace('page 2.', 'page 2. Write to someone@example.com today.')
+    book = ''.join(f'Plain words about the weather on page {i}.\n{n(10000 + i)}\n' for i in range(1, 8)).replace('page 2.', 'page 2. A victim wrote to us.')
     os.makedirs(os.path.join(h, 'inbox'), exist_ok=True)
     with zipfile.ZipFile(os.path.join(h, 'inbox', 'TEXT.zip'), 'w') as z: z.writestr('TEXT/001/HOUSE_OVERSIGHT_010001.txt', '\ufeff' + book); z.writestr('IMAGES/001/HOUSE_OVERSIGHT_010001.jpg', b'x')
     monkeypatch.setattr(ingest.time, 'time', lambda t=__import__('time').time() + 60: t); assert ingest.take_inbox(room[0], h) == 1; ingest.run_queue(room[0], h)
@@ -96,3 +96,14 @@ def test_house_oversight_text_zip_is_labelled_and_split_by_page(room, monkeypatc
     assert [r[0] for r in room[0].execute('SELECT n FROM pages WHERE doc=? AND withheld=0 ORDER BY n', (d['id'],))] == [4, 5, 6, 7]
     assert not room[0].execute("SELECT 1 FROM flags WHERE doc=? AND kind='missing'", (d['id'],)).fetchone()
     assert ingest.maker('EFTA00012345.pdf') == 'U.S. Department of Justice' and ingest.maker('notes.txt') is None
+def test_an_email_address_is_blacked_out_and_the_rest_is_read(room, monkeypatch):
+    from newsroom import autopilot
+    db, h = room[0], room[1]; box = os.path.join(h, 'inbox'); os.makedirs(box, exist_ok=True); mk = lambda f, t: open(os.path.join(box, f), 'w').write(t)
+    mk('HOUSE_OVERSIGHT_020001.txt', 'From: A [someone@example.com]\nTel 212-555-0187\nSSN 123-45-6789, DOB: 01/20/1953, card 4111 1111 1111 1111, account number 99887766\nShip to 14 Maple Grove Road\nSubject: lamps\nPlease order four lamps for the front hall.\nHOUSE_OVERSIGHT_020001')
+    mk('HOUSE_OVERSIGHT_020002.txt', 'From: B [other@example.com]\nSubject: the case\nOne victim wrote to us about the school.\nHOUSE_OVERSIGHT_020002')
+    monkeypatch.setattr(ingest.time, 'time', lambda t=__import__('time').time() + 60: t); ingest.take_inbox(db, h); ingest.run_queue(db, h)
+    ids = {r['filename'][-5:-4]: r['id'] for r in db.execute('SELECT id, filename FROM docs')}
+    store.log(db, 'x', 'kept locked', ids['1'], 'the older rule'); db.commit(); autopilot.drawer(db); st = {k: db.execute('SELECT status FROM docs WHERE id=?', (v,)).fetchone()[0] for k, v in ids.items()}
+    assert st == {'1': 'review', '2': 'quarantine'}
+    f = Fake(); R.read_one(db, ids['1'], f); t = json.dumps(f.sent); assert 'lamps' in t and not [x for x in ('example', '555', '6789', '1953', '4111', '99887766', 'Maple') if x in t], t
+    assert ingest.private('write to someone@example.com') and ingest.private('call 212-555-0187')          # a quote with either is still refused

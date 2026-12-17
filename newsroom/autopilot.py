@@ -5,15 +5,20 @@ a scene goes out only if it names no real person, stays off the victims and the 
 Anything else is skipped, not queued, so nothing ever waits for a person. Every decision is in the log under the name Autopilot."""
 import datetime, json, os, re
 from . import collect, desk, publish as pub, research as R, store
-from .ingest import PEOPLE, private
+from .ingest import PEOPLE, PRIVATE, private
 ME = 'Autopilot'; KEEP = 18; SCENES = lambda: int(os.environ.get('REDACTED_NEW_SCENES_A_DAY', '8')); STATE = {'doing': ''}
 on = lambda db: store.get(db, 'autopilot', '1') == '1'
 # ---- the locked drawer: the page stays locked, and so do its neighbours; the rest of the record can be read
+BLACKED_OUT = {k for k in PRIVATE if k != 'passport or license'}      # these are blacked out before anything reads the page, and no quote may hold one, so the page itself can be read. What mask() can't cover stays locked
 def drawer(db):
+    if not store.get(db, 'drawer'):                                                # records locked under the older, stricter rule get one more look
+        with db: db.execute("UPDATE log SET what='kept locked, old rule' WHERE what='kept locked'")
+        store.put(db, 'drawer', '2')
     n = 0; published = {u[0] for u in collect.OPEN}
     for d in db.execute("SELECT id, source_url, source_name FROM docs WHERE status='quarantine' AND id NOT IN (SELECT item FROM log WHERE what='kept locked') LIMIT 50").fetchall():
         report = d['source_url'] in published or d['source_name'] == 'Federal Register'; P = [r[0] for r in db.execute('SELECT n FROM pages WHERE doc=?', (d['id'],))]; bad = set()
         for f in db.execute('SELECT page, kind FROM findings WHERE doc=?', (d['id'],)):
+            if f['kind'] in BLACKED_OUT: continue
             if report and f['kind'] == 'possible victim': continue                      # a published report says the word on every page; the gate below still keeps it off the air
             bad |= {f['page']} if report else {f['page'] - 1, f['page'], f['page'] + 1}
         free = [p for p in P if p not in bad]

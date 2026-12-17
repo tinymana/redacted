@@ -39,7 +39,7 @@ Windows: double-click `START_NEWSROOM.bat`. Mac: `START_NEWSROOM.command`. You n
 
 While the newsroom is running, `http://127.0.0.1:8010/broadcast/?obs` is the same show with counters that update every minute. Use that address in OBS on the same computer.
 
-What leaves your computer: pages that passed the privacy check go to the Claude API with private details masked. The locked drawer never does. Records and drafts stay in `REDACTED_HOME`, never in this public repository.
+What leaves your computer: pages that passed the privacy check go to the Claude API with private details masked. Contact details, ID and account numbers, birth dates and addresses are blacked out and the rest of the page is read. Pages about victims, minors or anyone's health stay locked, with the pages next to them. The locked drawer never does. Records and drafts stay in `REDACTED_HOME`, never in this public repository.
 
 ## Change or add a segment
 

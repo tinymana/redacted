@@ -17,7 +17,7 @@
 **Phase 2, the newsroom**
 - Import of PDF and text, page text, scanned pages, fingerprints, duplicates, near copies, versions, full-text search, retry and crash recovery
 - Text hidden under black bars is dropped before anything is stored
-- Private details, possible victims or minors, and pictures go to a locked drawer
+- Private details are blacked out and the rest of the page is read. Possible victims or minors, health details, passport and license numbers, and pictures stay in a locked drawer
 - Claims need the exact words from an approved page. Green needs two independent records. Anything naming a person needs a recorded reply and a second confirmation
 - Withdrawing a record takes down every claim and segment built on it, and posts a notice
 - Producer dashboard with password, approval, emergency stop, corrections and a full log
