@@ -4,7 +4,7 @@ import glob, hashlib, hmac, shutil, json, os, secrets, subprocess, sys, tempfile
 from fastapi import FastAPI, Request, Response, UploadFile, Form, File
 from fastapi.responses import HTMLResponse, JSONResponse, FileResponse
 from fastapi.staticfiles import StaticFiles
-from . import store, ingest, desk, research, collect, autopilot, publish as pub
+from . import store, ingest, desk, research, collect, tips, autopilot, publish as pub
 ROOT = os.environ.get('REDACTED_SITE', pub.ROOT); HOME = store.HOME; DB = store.connect(HOME); LOCK = threading.RLock(); KEY = os.path.join(HOME, 'password.json'); SESS = {}; FAILS = []
 app = FastAPI(docs_url=None, redoc_url=None, openapi_url=None)
 def scrypt(p, salt): return hashlib.scrypt(p.encode(), salt=bytes.fromhex(salt), n=2 ** 15, r=8, p=1, maxmem=2 ** 26).hex()
@@ -193,7 +193,7 @@ for d in ('broadcast', 'assets', 'media', 'data'): app.mount('/' + d, StaticFile
 @app.get('/')
 def page(): return HTMLResponse(open(os.path.join(os.path.dirname(__file__), 'dashboard.html'), encoding='utf-8').read())
 threading.Thread(target=worker, daemon=True).start()
-if os.environ.get('REDACTED_NO_COLLECT') != '1': _cdb = store.connect(HOME); threading.Thread(target=collect.run, args=(HOME, lambda: store.get(_cdb, 'collect', '1') == '1', pub.ROOT), daemon=True).start(); threading.Thread(target=counters, daemon=True).start()
+if os.environ.get('REDACTED_NO_COLLECT') != '1': _cdb = store.connect(HOME); threading.Thread(target=collect.run, args=(HOME, lambda: store.get(_cdb, 'collect', '1') == '1', pub.ROOT), daemon=True).start(); threading.Thread(target=counters, daemon=True).start(); threading.Thread(target=tips.run, args=(HOME, lambda db: store.get(db, 'collect', '1') == '1'), daemon=True).start()
 if os.environ.get('REDACTED_NO_AI') != '1': threading.Thread(target=reader, daemon=True).start()
 if __name__ == '__main__':
     import uvicorn; print('Producer dashboard: http://127.0.0.1:8010', flush=True); print('Drop records into:', os.path.join(HOME, 'inbox'), flush=True); threading.Timer(1.5, lambda: webbrowser.open('http://127.0.0.1:8010')).start(); uvicorn.run(app, host='127.0.0.1', port=8010, log_level='warning')

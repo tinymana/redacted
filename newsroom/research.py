@@ -189,7 +189,7 @@ def step(db, root, send=None, waiting=3, may_write=True, keep=None, extra='', ai
     """One unit of work: read the next record, or write when enough has piled up. Returns False when there is nothing to do."""
     if not send and not os.environ.get('ANTHROPIC_API_KEY'): STATE.update(doing='Waiting for a Claude API key', error=''); return False
     try:
-        ready = db.execute("SELECT COUNT(*) FROM stories WHERE status='ready'").fetchone()[0]; fresh = db.execute('SELECT COUNT(*) FROM notes WHERE used IS NULL').fetchone()[0]; nxt = db.execute("SELECT id, title FROM docs WHERE status IN('review','approved') AND ai_read IS NULL AND attempts<20 ORDER BY (status='approved') DESC, id LIMIT 1").fetchone()
+        ready = db.execute("SELECT COUNT(*) FROM stories WHERE status='ready'").fetchone()[0]; fresh = db.execute('SELECT COUNT(*) FROM notes WHERE used IS NULL').fetchone()[0]; nxt = db.execute("SELECT id, title FROM docs WHERE status IN('review','approved') AND ai_read IS NULL AND attempts<20 ORDER BY (status='approved') DESC, (id IN (SELECT doc FROM tips)) DESC, id LIMIT 1").fetchone()      # leads from the tip line first
         if may_write and ready < waiting and fresh >= (12 if nxt else 4):
             STATE.update(doing='Writing a scene', error='')
             if draft(db, root, send, keep, extra, gate) or nxt: return True

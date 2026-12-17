@@ -29,6 +29,7 @@ CREATE TABLE IF NOT EXISTS notes(id INTEGER PRIMARY KEY, doc TEXT, page INT, pas
 CREATE TABLE IF NOT EXISTS spend(at TEXT, model TEXT, job TEXT, tokens_in INT, tokens_out INT, usd REAL);
 CREATE TABLE IF NOT EXISTS stories(id TEXT PRIMARY KEY, title TEXT, status TEXT, segment TEXT, problems TEXT, at TEXT, reviewed_by TEXT);
 CREATE TABLE IF NOT EXISTS found(url TEXT PRIMARY KEY, title TEXT, type TEXT, date TEXT, source TEXT, status TEXT, doc TEXT, note TEXT, tries INT DEFAULT 0, again TEXT, at TEXT);
+CREATE TABLE IF NOT EXISTS tips(doc TEXT PRIMARY KEY, topic TEXT, at TEXT);
 CREATE TABLE IF NOT EXISTS settings(k TEXT PRIMARY KEY, v TEXT);
 CREATE TABLE IF NOT EXISTS sources(url TEXT PRIMARY KEY, name TEXT, fingerprint TEXT, checked TEXT, changed TEXT, note TEXT);
 """
