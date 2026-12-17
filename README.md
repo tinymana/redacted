@@ -29,7 +29,9 @@ Windows: double-click `START_NEWSROOM.bat`. Mac: `START_NEWSROOM.command`. You n
 
 1. **The collector brings in records by itself.** Every six hours it checks the FBI Vault, the Federal Register, the House Oversight Committee and a short list of official reports. It goes only where programs are allowed, slowly. The Justice Department's own library is off limits to it: that site asks visitors to confirm their age and asks programs not to page through its lists. Anything else goes in the inbox folder the window prints: PDFs, text files, folders or zips.
 2. **Pages are read and counted on your computer**, free. The page and food-word counters go up, copies left out.
-3. **Autopilot does the rest**, if `.env` has an `ANTHROPIC_API_KEY` and an `ELEVENLABS_API_KEY`. It reads the records, writes scenes, has separate passes try to knock them down, records them in the final voices, puts them on air and sends them to the website. Nothing waits for a person. It stays in a narrow lane: a scene that names a real person, touches on the victims or a death, or accuses anybody is skipped. It airs at most `REDACTED_SCENES_PER_DAY` new scenes and spends at most `REDACTED_DAILY_USD` on Claude. The newest 12 stay in the loop.
+3. **Autopilot does the rest**, if `.env` has an `ANTHROPIC_API_KEY`. It reads the records, writes scenes, checks them, records them and puts them on air. Nothing waits for a person. It stays in a narrow lane: a scene that names a real person, touches on the victims or a death, or accuses anybody is sent back to be fixed, and skipped if it can't be. It airs up to `REDACTED_NEW_SCENES_A_DAY` new scenes (8), and the newest 18 stay in the loop.
+   - **Cost.** Haiku does the reading, writing and checking. One last reading of each finished scene is by Sonnet, for about a cent. `REDACTED_MAX_USD_A_DAY` (50 cents) is a hard stop. The older `REDACTED_DAILY_USD` is ignored.
+   - **Voices.** Free, on the PC that has Your Weather Live. `tools/voices/` holds the samples they copy. Without Your Weather Live it needs an `ELEVENLABS_API_KEY`.
 4. **Page counts and food words** go to the website every hour.
 5. Turn autopilot off on the Research desk to approve every scene yourself, including ones that name people.
 
@@ -42,7 +44,7 @@ What leaves your computer: pages that passed the privacy check go to the Claude 
 ## Change or add a segment
 
 1. Edit or add a file in `content/segments/`, and put its id in `content/schedule.json`.
-2. Record it: `python tools/voice.py --engine kokoro my-segment` (free scratch voices), `--engine takes` (the recorded takes in `takes/`) or `--engine eleven` (records new lines, needs your ElevenLabs key). Needs `numpy scipy soundfile` and ffmpeg.
+2. Record it: `python tools/voice.py --engine kokoro my-segment` (free scratch voices), `--engine takes` (the recorded takes in `takes/`), `--engine local` (Walter and Vivian on the streaming PC, free) or `--engine eleven` (records new lines, needs your ElevenLabs key). Needs `numpy scipy soundfile` and ffmpeg.
 3. `python -m newsroom.publish`, then push.
 
 How the hosts talk is in `content/CHARACTERS.md`. A theory line (`"theory": true`) gets a THEORY label and must be answered by the other host within two lines.

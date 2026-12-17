@@ -1,8 +1,10 @@
 """The research desk. Reads every record that is safe to read, notes what matters, and drafts segments for a person to approve.
 
-   Reader    the cheapest model, goes through everything once and pulls exact passages
-   Writer    a stronger model, turns a few related notes into a scene for Walter and Vivian
+   Reader    goes through everything once and pulls exact passages
+   Writer    turns a few related notes into a scene for Walter and Vivian. It gets its mistakes back to fix, twice at most
    Checker   a second, separate pass that sees only the claim and the page, and tries to knock it down
+   Final     on autopilot, one last reading of a scene that has passed everything else, by a stronger model. It costs about a cent
+All but the last are Haiku, the cheapest model.
 
 What it can't do: publish. A draft waits on this computer until a named person approves it.
 What it never sees: anything in the locked drawer, and private details, which are masked before a page leaves this computer."""
@@ -12,8 +14,8 @@ from .ingest import mask, norm, private
 URL = 'https://api.anthropic.com/v1/messages'
 # dollars per million tokens: (in, out). Over 100,000 tokens in one request the small model costs five times as much, so requests stay well under.
 PRICE = {'claude-haiku-5-5': (.10, .50), 'claude-sonnet-5-5': (2., 10.), 'claude-opus-5-5': (4., 20.)}
-READER = os.environ.get('REDACTED_READER', 'claude-haiku-5-5'); WRITER = os.environ.get('REDACTED_WRITER', 'claude-opus-5-5'); CHECKER = os.environ.get('REDACTED_CHECKER', 'claude-sonnet-5-5')
-LIMIT = lambda: float(os.environ.get('REDACTED_DAILY_USD', '20'))
+READER = os.environ.get('REDACTED_READER', 'claude-haiku-5-5'); WRITER = os.environ.get('REDACTED_WRITER', 'claude-haiku-5-5'); CHECKER = os.environ.get('REDACTED_CHECKER', 'claude-haiku-5-5'); FINAL = os.environ.get('REDACTED_FINAL', 'claude-sonnet-5-5')
+LIMIT = lambda: float(os.environ.get('REDACTED_MAX_USD_A_DAY', '0.50'))          # the old REDACTED_DAILY_USD is ignored, so a .env made when it was 20 gets this limit too
 CHUNK = 120_000          # characters of record in one reading, about 30,000 tokens
 class Broke(Exception): pass
 class Down(Exception): pass
@@ -101,41 +103,57 @@ def pick(db, n=10, keep=None):
     if not top: return []
     rest = db.execute("SELECT n.* FROM notes n JOIN docs d ON d.id=n.doc WHERE n.used IS NULL AND n.id!=? AND d.status IN('review','approved') ORDER BY (n.doc=?) DESC, (n.kind=?) DESC, n.weight DESC, n.id LIMIT ?", (top['id'], top['doc'], top['kind'], n - 1)).fetchall()
     return [top, *rest]
-def draft(db, root, send=None, keep=None, extra=''):
-    """Write and check one scene. Returns its id, or None when there isn't enough to say."""
-    N = pick(db, keep=keep)
-    if len(N) < 4: return None
-    by = {x['id']: x for x in N}; title = {r['id']: r['title'] for r in db.execute(f"SELECT id,title FROM docs WHERE id IN ({','.join('?' * len(N))})", [x['doc'] for x in N])}
-    r = ask(db, WRITER, 'write', WRITE + extra, 'Notes:\n' + '\n'.join(f'<note id="{x["id"]}" record="{x["doc"]}" title="{mask(title[x["doc"]])}" page="{x["page"]}" kind="{x["kind"]}">\n<record>{x["passage"]}</record>\nWhy it matters: {x["why"]}\n</note>' for x in N), WRITE_OUT, 24000, send)
-    sid = f"story-{db.execute('SELECT COUNT(*) FROM stories').fetchone()[0] + 1:04d}"; bad, C = [], {}
-    for k, c in enumerate(r['claims'], 1):
-        src = [dict(doc=by[i]['doc'], page=by[i]['page'], passage=by[i]['passage']) for i in c['note_ids'] if i in by]
-        if not src: bad.append(f'Claim {k} rests on nothing.'); continue
-        pages = '\n'.join(f'<record id="{d}"><page n="{p}">\n{mask(db.execute("SELECT text FROM pages WHERE doc=? AND n=?", (d, p)).fetchone()[0] or "")[:60000]}\n</page></record>' for d, p in {(s['doc'], s['page']) for s in src})
-        v = ask(db, CHECKER, 'check', CHECK, f'Claim: {c["text"]}\nColor: {c["color"]}\n{pages}', CHECK_OUT, 4000, send)
-        if not v['supported']: bad.append(f'Claim {k} did not survive checking: {v["problem"][:200]}')
-        if v['names_private_person']: bad.append(f'Claim {k} may name a private person.')
-        C[k] = desk.claim(db, c['text'], c['color'], src, response=c['response'], who='writer')[0]
+def shape(sid, r, cid, doc):
+    """The writer's answer as a segment. cid turns a claim number into its name, doc into the record it rests on."""
     L, last = [], None
     for x in r['lines']:
         l = {'who': x['who'], 'text': x['text'].strip(), 'look': x['look']}
         if x['mood'] != 'plain': l['mood'] = x['mood']
-        if x['claim']:
-            if x['claim'] not in C: bad.append(f'A line cites claim {x["claim"]}, which does not stand.')
-            else:
-                l['claim'] = f"n{C[x['claim']]}"; s = db.execute('SELECT doc FROM claim_sources WHERE claim=?', (C[x['claim']],)).fetchone()['doc']
-                if s != last: l['a'] = f'{s}:1#quote'; last = s
+        if x['claim'] and x['claim'] in cid:
+            l['claim'] = cid[x['claim']]
+            if doc[x['claim']] != last: last = doc[x['claim']]; l['a'] = f'{last}:1#quote'
         if x['take'] != 'none': l[x['take']] = True
-        if x['take'] == 'theory' and x['who'] != 'W': bad.append('Only Walter has theories.')
-        if x['claim'] == 0 and x['take'] == 'none' and (re.search(r'\$\s?\d|\d{4}|\bpercent\b', l['text']) or desk.LOADED.search(l['text'])): bad.append(f'States something without a source: “{l["text"][:90]}”')
-        if pub.CODED.search(l['text']): bad.append('Treats a food word as a code.')
-        if private(l['text']): bad.append('A line may hold private information.')
         L.append(l)
-    docs = sorted({s['doc'] for k in C.values() for s in db.execute('SELECT doc FROM claim_sources WHERE claim=?', (k,))})
-    seg = {'id': sid, 'show': r['show'], 'title': r['title'][:60], 'kind': 'report', 'status': 'review', 'checked': store.now()[:10], 'disclaimer': 'Comedy puppets, real sources. THEORY is Walter guessing. OPINION is a host’s view. Neither is a finding.', 'documents': docs, 'lines': L}
-    bad += rules(db, seg)
+    return {'id': sid, 'show': r['show'], 'title': r['title'][:60], 'kind': 'report', 'status': 'review', 'checked': store.now()[:10], 'disclaimer': 'Comedy puppets, real sources. THEORY is Walter guessing. OPINION is a host’s view. Neither is a finding.', 'documents': sorted(set(doc.values())), 'lines': L}          # draft() adds the other records a claim rests on
+def faults(r, by, gate=None):
+    """Everything code can find wrong with a script before anybody is paid to check it."""
+    bad = []; src = {k: [dict(doc=by[i]['doc'], page=by[i]['page'], passage=by[i]['passage']) for i in c['note_ids'] if i in by] for k, c in enumerate(r['claims'], 1)}
+    bad += [f'Claim {k} rests on nothing.' for k, v in src.items() if not v]; good = {k for k, v in src.items() if v}
+    for x in r['lines']:
+        t = x['text']
+        if x['claim'] and x['claim'] not in good: bad.append(f'A line cites claim {x["claim"]}, which does not stand.')
+        if x['take'] == 'theory' and x['who'] != 'W': bad.append('Only Walter has theories.')
+        if x['claim'] == 0 and x['take'] == 'none' and (re.search(r'\$\s?\d|\d{4}|\bpercent\b', t) or desk.LOADED.search(t)): bad.append(f'States something without a source: “{t[:90]}”')
+        if pub.CODED.search(t): bad.append('Treats a food word as a code.')
+        if private(t): bad.append('A line may hold private information.')
+    seg = shape('new', r, {k: f'c{k}' for k in good}, {k: src[k][0]['doc'] for k in good})
+    bad += [w for w in pub.check({**seg, 'status': 'approved'}, {s['doc']: {} for v in src.values() for s in v}, {f'c{k}': {'status': 'approved', 'source': src[k]} for k in good}, set())]
+    if gate: bad += gate(seg, [{'text': r['claims'][k - 1]['text'], 'class': r['claims'][k - 1]['color'], 'passages': [s['passage'] for s in src[k]]} for k in sorted({x['claim'] for x in r['lines'] if x['claim'] in good})])
+    return list(dict.fromkeys(bad)), src
+def draft(db, root, send=None, keep=None, extra='', gate=None, tries=3):
+    """Write and check one scene. Returns its id, or None when there isn't enough to say."""
+    N = pick(db, keep=keep)
+    if len(N) < 4: return None
+    by = {x['id']: x for x in N}; title = {r['id']: r['title'] for r in db.execute(f"SELECT id,title FROM docs WHERE id IN ({','.join('?' * len(N))})", [x['doc'] for x in N])}
+    notes = 'Notes:\n' + '\n'.join(f'<note id="{x["id"]}" record="{x["doc"]}" title="{mask(title[x["doc"]])}" page="{x["page"]}" kind="{x["kind"]}">\n<record>{x["passage"]}</record>\nWhy it matters: {x["why"]}\n</note>' for x in N); fix = ''; seen = {}
+    for n in range(tries):
+        r = ask(db, WRITER, 'write', WRITE + extra, notes + fix, WRITE_OUT, 12000, send); bad, src = faults(r, by, gate)
+        if not bad:                                                             # only a script with nothing else wrong is worth checking claim by claim
+            for k, c in enumerate(r['claims'], 1):
+                q = (c['text'], c['color'], json.dumps(src[k], sort_keys=True))
+                if q not in seen:
+                    pages = '\n'.join(f'<record id="{d}"><page n="{p}">\n{mask(db.execute("SELECT text FROM pages WHERE doc=? AND n=?", (d, p)).fetchone()[0] or "")[:60000]}\n</page></record>' for d, p in {(s['doc'], s['page']) for s in src[k]})
+                    seen[q] = ask(db, CHECKER, 'check', CHECK, f'Claim: {c["text"]}\nColor: {c["color"]}\n{pages}', CHECK_OUT, 4000, send)
+                if not seen[q]['supported']: bad.append(f'Claim {k} did not survive checking: {seen[q]["problem"][:200]}')
+                if seen[q]['names_private_person']: bad.append(f'Claim {k} may name a private person.')
+        if not bad: break
+        fix = '\n\nYour last script for these notes was sent back. Write the whole scene again with every one of these fixed. If a claim can\'t be fixed, leave it out:\n' + '\n'.join('- ' + b for b in bad[:14]) + '\n<last_script>\n' + json.dumps({'title': r['title'], 'claims': [{'text': c['text'], 'note_ids': c['note_ids']} for c in r['claims']], 'lines': [f"{x['who']}: {x['text']}" for x in r['lines']]}, ensure_ascii=False) + '\n</last_script>'
+    sid = f"story-{db.execute('SELECT COUNT(*) FROM stories').fetchone()[0] + 1:04d}"
+    C = {k: desk.claim(db, c['text'], c['color'], src[k], response=c['response'], who='writer')[0] for k, c in enumerate(r['claims'], 1) if src[k]}
+    seg = shape(sid, r, {k: f'n{v}' for k, v in C.items()}, {k: db.execute('SELECT doc FROM claim_sources WHERE claim=?', (v,)).fetchone()['doc'] for k, v in C.items()})
+    seg['documents'] = sorted({s['doc'] for v in C.values() for s in db.execute('SELECT doc FROM claim_sources WHERE claim=?', (v,))}); bad += rules(db, seg)
     with db:
-        db.execute('INSERT INTO stories VALUES(?,?,?,?,?,?,NULL)', (sid, seg['title'], 'blocked' if bad else 'ready', json.dumps(seg, ensure_ascii=False), json.dumps(list(dict.fromkeys(bad)), ensure_ascii=False), store.now())); db.executemany('UPDATE notes SET used=? WHERE id=?', [(sid, x['id']) for x in N]); store.log(db, 'writer', 'drafted', sid, seg['title'] + (f', {len(bad)} problems' if bad else ''))
+        db.execute('INSERT INTO stories VALUES(?,?,?,?,?,?,NULL)', (sid, seg['title'], 'blocked' if bad else 'ready', json.dumps(seg, ensure_ascii=False), json.dumps(list(dict.fromkeys(bad)), ensure_ascii=False), store.now())); db.executemany('UPDATE notes SET used=? WHERE id=?', [(sid, x['id']) for x in N]); store.log(db, 'writer', 'drafted', sid, seg['title'] + (f', {len(bad)} problems: ' + '; '.join(bad)[:400] if bad else ''))
     return sid
 def rules(db, seg):
     """The same gate the air uses, run on a draft."""
@@ -167,14 +185,14 @@ def approve(db, root, sid, who, confirm):
 def reject(db, sid, who):
     with db: db.execute("UPDATE stories SET status='rejected', reviewed_by=? WHERE id=? AND status IN('ready','blocked')", (desk.person(who), sid)); store.log(db, who, 'rejected story', sid)
 STATE = {'doing': 'Not started', 'error': ''}
-def step(db, root, send=None, waiting=3, may_write=True, keep=None, extra='', aim=''):
+def step(db, root, send=None, waiting=3, may_write=True, keep=None, extra='', aim='', gate=None):
     """One unit of work: read the next record, or write when enough has piled up. Returns False when there is nothing to do."""
     if not send and not os.environ.get('ANTHROPIC_API_KEY'): STATE.update(doing='Waiting for a Claude API key', error=''); return False
     try:
         ready = db.execute("SELECT COUNT(*) FROM stories WHERE status='ready'").fetchone()[0]; fresh = db.execute('SELECT COUNT(*) FROM notes WHERE used IS NULL').fetchone()[0]; nxt = db.execute("SELECT id, title FROM docs WHERE status IN('review','approved') AND ai_read IS NULL AND attempts<20 ORDER BY (status='approved') DESC, id LIMIT 1").fetchone()
         if may_write and ready < waiting and fresh >= (12 if nxt else 4):
             STATE.update(doing='Writing a scene', error='')
-            if draft(db, root, send, keep, extra) or nxt: return True
+            if draft(db, root, send, keep, extra, gate) or nxt: return True
         if nxt:
             STATE.update(doing=f"Reading {nxt['id']}", error='')
             try: read_one(db, nxt['id'], send, aim)

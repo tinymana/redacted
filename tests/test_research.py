@@ -41,7 +41,7 @@ def test_a_withdrawn_record_stops_a_waiting_draft(room):
     with pytest.raises(desk.No): R.approve(room[0], room[2], s, 'Test Editor', True)
     assert desk.doc(room[0], j)['status'] == 'review'
 def test_budget_is_a_hard_stop(room, monkeypatch):
-    i, _ = bring(room, pdf(room[3] / 'a.pdf', [A])); monkeypatch.setenv('REDACTED_DAILY_USD', '0.0001'); f = Fake(); assert R.step(room[0], room[2], f) is False; assert f.sent == [] and 'budget' in R.STATE['doing']; monkeypatch.setenv('REDACTED_DAILY_USD', '5'); assert R.step(room[0], room[2], f) is True and 0 < R.spent(room[0]) < .01
+    i, _ = bring(room, pdf(room[3] / 'a.pdf', [A])); monkeypatch.setenv('REDACTED_MAX_USD_A_DAY', '0.0001'); f = Fake(); assert R.step(room[0], room[2], f) is False; assert f.sent == [] and 'budget' in R.STATE['doing']; monkeypatch.setenv('REDACTED_MAX_USD_A_DAY', '5'); assert R.step(room[0], room[2], f) is True and 0 < R.spent(room[0]) < .01
 def test_works_through_everything_then_rests(room):
     for k in range(3): ingest.add(room[0], room[1], pdf(room[3] / f'{k}.pdf', [[f'Report number {k} on the parking structure', f'Level {k} was repainted in the spring of that year']]))
     ingest.run_queue(room[0], room[1]); f = Fake(); n = 0
