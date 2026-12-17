@@ -1,1 +1,384 @@
-{"ordered":{"class":"BLUE","text":"400 staplers were ordered.","source":[{"doc":"DEMO-001","page":1,"passage":"Stapler, heavy-duty 400 EACH"}]},"arrived":{"class":"GREEN","text":"400 were ordered and 40 cartons of 10 were received.","source":[{"doc":"DEMO-001","page":1,"passage":"Packed 10 per carton"},{"doc":"DEMO-002","page":1,"passage":"Staplers CARTONS 40"}]},"vouchers":{"class":"BLUE","text":"Two vouchers carry the same amount.","source":[{"doc":"DEMO-003","page":1,"passage":"$4,780.00"}]},"onepay":{"class":"GREEN","text":"Only one warrant was cashed.","source":[{"doc":"DEMO-003","page":2,"passage":"VOIDED, not cashed"},{"doc":"DEMO-003","page":2,"passage":"CASHED"}]},"bar":{"class":"GRAY","text":"The memo does not show who gave the instruction.","source":[{"doc":"DEMO-004","page":1,"passage":"Per [redacted]"}]},"missing":{"class":"GRAY","text":"The 1988 count is one lower than the 1987 order.","source":[{"doc":"DEMO-004","page":2,"passage":"Stapler, heavy-duty 12 399"}]},"name":{"class":"BLUE","text":"A W. Graves signed the visitor log on May 11, 1987.","source":[{"doc":"DEMO-005","page":1,"passage":"W. Graves Parking"}]},"code":{"class":"GREEN","text":"Agencies mark the exemption where a deletion is made.","source":[{"doc":"CARD-FOIA","page":1,"passage":"5 U.S.C. 552(b)"}]},"privacy":{"class":"GREEN","text":"Exemptions 6 and 7(C) protect personal privacy.","source":[{"doc":"CARD-FOIA","page":1,"passage":"Personal privacy"}]},"cases":{"class":"GREEN","text":"Exemption 7(A) covers enforcement proceedings.","source":[{"doc":"CARD-FOIA","page":1,"passage":"enforcement proceedings"}]},"law":{"class":"GREEN","text":"Public Law 119-38 set a 30-day deadline.","source":[{"doc":"SRC-LAW","page":1,"passage":"30 days"}],"links":[{"name":"Public Law 119-38","url":"https://www.congress.gov/119/plaws/publ38/PLAW-119publ38.htm"}]},"withdrawn":{"class":"BLUE","text":"The department pulled several thousand files after survivors’ details were exposed.","source":[{"doc":"SRC-TIME","page":1,"passage":"Thousands of files pulled"}],"links":[{"name":"PBS/AP","url":"https://www.pbs.org/newshour/politics/government-says-its-fixing-thousands-of-documents-in-epstein-related-files-that-may-have-had-victim-information"}]},"late":{"class":"GREEN","text":"The release was not finished by the December 19, 2025 deadline.","source":[{"doc":"SRC-TIME","page":1,"passage":"Deadline. Some files posted"}],"links":[{"name":"PBS/AP","url":"https://www.pbs.org/newshour/nation/doj-says-it-may-need-a-few-more-weeks-to-finish-release-of-epstein-files"},{"name":"NPR","url":"https://www.npr.org/2025/12/25/g-s1-103685/doj-says-few-more-weeks-epstein-files"}]},"met":{"class":"ORANGE","text":"The department says it has met its obligations. Its critics say it has not.","source":[{"doc":"SRC-TIME","page":1,"passage":"3 million-plus pages"}],"links":[{"name":"NPR","url":"https://www.npr.org/2026/01/30/nx-s1-5693904/epstein-files-doj-trump"},{"name":"CBS News","url":"https://www.cbsnews.com/news/judge-orders-doj-unredact-more-epstein-files-or-explain-why-blanche/"}]},"half":{"class":"BLUE","text":"Nearly 3.5 million of roughly 6 million collected pages were released. DOJ says the rest were duplicates, unrelated or privileged.","source":[{"doc":"SRC-TIME","page":1,"passage":"3 million-plus pages"}],"links":[{"name":"CBS News","url":"https://www.cbsnews.com/news/judge-orders-doj-unredact-more-epstein-files-or-explain-why-blanche/"},{"name":"ABC News","url":"https://www.abcnews.com/US/doj-releasing-additional-material-epstein-files/story?id=129680518"}]},"unseen":{"class":"GRAY","text":"The public cannot check what is in the unreleased pages.","source":[{"doc":"SRC-TIME","page":1,"passage":"3 million-plus pages"}],"links":[{"name":"CBS News","url":"https://www.cbsnews.com/news/judge-orders-doj-unredact-more-epstein-files-or-explain-why-blanche/"}]},"lang":{"class":"BLUE","text":"Foreign-language records were not reviewed for the January release.","source":[{"doc":"SRC-RULING","page":1,"passage":"not practicable"}],"links":[{"name":"The opinion","url":"https://www.courthousenews.com/wp-content/uploads/2026/08/emmet-sullivan-doj-concedes-violation-Epstein-transparency-act-opinion.pdf"}]},"ruling":{"class":"ORANGE","text":"A judge treated key arguments as conceded. DOJ argued she could not sue, says it conceded nothing, and appealed.","source":[{"doc":"SRC-RULING","page":1,"passage":"Early ruling, under appeal"}],"links":[{"name":"The opinion","url":"https://www.courthousenews.com/wp-content/uploads/2026/08/emmet-sullivan-doj-concedes-violation-Epstein-transparency-act-opinion.pdf"},{"name":"CBS News","url":"https://www.cbsnews.com/news/judge-orders-doj-unredact-more-epstein-files-or-explain-why-blanche/"}]},"bond":{"class":"BLUE","text":"The court set a bond of $1.00.","source":[{"doc":"SRC-RULING","page":1,"passage":"Bond: $1.00"}],"links":[{"name":"The opinion","url":"https://www.courthousenews.com/wp-content/uploads/2026/08/emmet-sullivan-doj-concedes-violation-Epstein-transparency-act-opinion.pdf"}]},"notice":{"class":"BLUE","text":"A redaction notice ran in the Federal Register on August 27, 2026.","source":[{"doc":"SRC-TIME","page":1,"passage":"Redaction notice published"}],"links":[{"name":"Federal Register, 91 FR 55356","url":"https://www.federalregister.gov/documents/2026/08/27/2026-17533/report-under-public-law-119-38"}]},"audit":{"class":"GRAY","text":"The department’s inspector general is auditing the release. We have not found a finished report.","source":[{"doc":"SRC-TIME","page":1,"passage":"Watchdog opens an audit"}],"links":[{"name":"AP via U.S. News","url":"https://www.usnews.com/news/politics/articles/2026-04-23/justice-departments-watchdog-is-reviewing-compliance-with-the-law-mandating-epstein-files-release"}]},"second":{"class":"GREEN","text":"A second bill passed the House 419 to 4 on December 1, 2026, and the Senate by unanimous consent the next day.","source":[{"doc":"SRC-TIME","page":1,"passage":"Congress passes second bill"}],"links":[{"name":"Al Jazeera","url":"https://aljazeera.com/news/2026/12/15/us-house-democrats-lay-out-plan-to-renew-epstein-investigation-next-year"},{"name":"Sen. Reed","url":"https://www.reed.senate.gov/news/releases/to-crack-through-trump-doj-stonewalling-congress-passes-epstein-transparency-act-ii"}]},"reason":{"class":"GREEN","text":"Every redaction needs a written justification in the Federal Register.","source":[{"doc":"SRC-LAW","page":1,"passage":"Give a written reason for"}],"links":[{"name":"Public Law 119-38","url":"https://www.congress.gov/119/plaws/publ38/PLAW-119publ38.htm"}]},"nopause":{"class":"GREEN","text":"On October 28, 2026 the D.C. Circuit declined to pause the order to review foreign-language records. The appeal itself is undecided.","source":[{"doc":"SRC-TIME","page":1,"passage":"Appeals court: no pause"}],"links":[{"name":"IBTimes UK","url":"https://www.ibtimes.co.uk/appeals-court-foreign-language-epstein-files-review-1828722"},{"name":"Yahoo News","url":"https://www.yahoo.com/news/politics/articles/katie-phang-scores-major-appeals-225655617.html"}]}}
+{
+ "ordered": {
+  "class": "BLUE",
+  "text": "400 staplers were ordered.",
+  "source": [
+   {
+    "doc": "DEMO-001",
+    "page": 1,
+    "passage": "Stapler, heavy-duty 400 EACH"
+   }
+  ]
+ },
+ "arrived": {
+  "class": "GREEN",
+  "text": "400 were ordered and 40 cartons of 10 were received.",
+  "source": [
+   {
+    "doc": "DEMO-001",
+    "page": 1,
+    "passage": "Packed 10 per carton"
+   },
+   {
+    "doc": "DEMO-002",
+    "page": 1,
+    "passage": "Staplers CARTONS 40"
+   }
+  ]
+ },
+ "vouchers": {
+  "class": "BLUE",
+  "text": "Two vouchers carry the same amount.",
+  "source": [
+   {
+    "doc": "DEMO-003",
+    "page": 1,
+    "passage": "$4,780.00"
+   }
+  ]
+ },
+ "onepay": {
+  "class": "GREEN",
+  "text": "Only one warrant was cashed.",
+  "source": [
+   {
+    "doc": "DEMO-003",
+    "page": 2,
+    "passage": "VOIDED, not cashed"
+   },
+   {
+    "doc": "DEMO-003",
+    "page": 2,
+    "passage": "CASHED"
+   }
+  ]
+ },
+ "bar": {
+  "class": "GRAY",
+  "text": "The memo does not show who gave the instruction.",
+  "source": [
+   {
+    "doc": "DEMO-004",
+    "page": 1,
+    "passage": "Per [redacted]"
+   }
+  ]
+ },
+ "missing": {
+  "class": "GRAY",
+  "text": "The 1988 count is one lower than the 1987 order.",
+  "source": [
+   {
+    "doc": "DEMO-004",
+    "page": 2,
+    "passage": "Stapler, heavy-duty 12 399"
+   }
+  ]
+ },
+ "name": {
+  "class": "BLUE",
+  "text": "A W. Graves signed the visitor log on May 11, 1987.",
+  "source": [
+   {
+    "doc": "DEMO-005",
+    "page": 1,
+    "passage": "W. Graves Parking"
+   }
+  ]
+ },
+ "code": {
+  "class": "GREEN",
+  "text": "Agencies mark the exemption where a deletion is made.",
+  "source": [
+   {
+    "doc": "CARD-FOIA",
+    "page": 1,
+    "passage": "5 U.S.C. 552(b)"
+   }
+  ]
+ },
+ "privacy": {
+  "class": "GREEN",
+  "text": "Exemptions 6 and 7(C) protect personal privacy.",
+  "source": [
+   {
+    "doc": "CARD-FOIA",
+    "page": 1,
+    "passage": "Personal privacy"
+   }
+  ]
+ },
+ "cases": {
+  "class": "GREEN",
+  "text": "Exemption 7(A) covers enforcement proceedings.",
+  "source": [
+   {
+    "doc": "CARD-FOIA",
+    "page": 1,
+    "passage": "enforcement proceedings"
+   }
+  ]
+ },
+ "law": {
+  "class": "GREEN",
+  "text": "Public Law 119-38 set a 30-day deadline.",
+  "source": [
+   {
+    "doc": "SRC-LAW",
+    "page": 1,
+    "passage": "30 days"
+   }
+  ],
+  "links": [
+   {
+    "name": "Public Law 119-38",
+    "url": "https://www.congress.gov/119/plaws/publ38/PLAW-119publ38.htm"
+   }
+  ]
+ },
+ "withdrawn": {
+  "class": "BLUE",
+  "text": "The department pulled several thousand files after survivors’ details were exposed.",
+  "source": [
+   {
+    "doc": "SRC-TIME",
+    "page": 1,
+    "passage": "Thousands of files pulled"
+   }
+  ],
+  "links": [
+   {
+    "name": "PBS/AP",
+    "url": "https://www.pbs.org/newshour/politics/government-says-its-fixing-thousands-of-documents-in-epstein-related-files-that-may-have-had-victim-information"
+   }
+  ]
+ },
+ "late": {
+  "class": "GREEN",
+  "text": "The release was not finished by the December 19, 2025 deadline.",
+  "source": [
+   {
+    "doc": "SRC-TIME",
+    "page": 1,
+    "passage": "Deadline. Some files posted"
+   }
+  ],
+  "links": [
+   {
+    "name": "PBS/AP",
+    "url": "https://www.pbs.org/newshour/nation/doj-says-it-may-need-a-few-more-weeks-to-finish-release-of-epstein-files"
+   },
+   {
+    "name": "NPR",
+    "url": "https://www.npr.org/2025/12/25/g-s1-103685/doj-says-few-more-weeks-epstein-files"
+   }
+  ]
+ },
+ "met": {
+  "class": "ORANGE",
+  "text": "The department says it has met its obligations. Its critics say it has not.",
+  "source": [
+   {
+    "doc": "SRC-TIME",
+    "page": 1,
+    "passage": "3 million-plus pages"
+   }
+  ],
+  "links": [
+   {
+    "name": "NPR",
+    "url": "https://www.npr.org/2026/01/30/nx-s1-5693904/epstein-files-doj-trump"
+   },
+   {
+    "name": "CBS News",
+    "url": "https://www.cbsnews.com/news/judge-orders-doj-unredact-more-epstein-files-or-explain-why-blanche/"
+   }
+  ]
+ },
+ "half": {
+  "class": "BLUE",
+  "text": "Nearly 3.5 million of roughly 6 million collected pages were released. DOJ says the rest were duplicates, unrelated or privileged.",
+  "source": [
+   {
+    "doc": "SRC-TIME",
+    "page": 1,
+    "passage": "3 million-plus pages"
+   }
+  ],
+  "links": [
+   {
+    "name": "CBS News",
+    "url": "https://www.cbsnews.com/news/judge-orders-doj-unredact-more-epstein-files-or-explain-why-blanche/"
+   },
+   {
+    "name": "ABC News",
+    "url": "https://www.abcnews.com/US/doj-releasing-additional-material-epstein-files/story?id=129680518"
+   }
+  ]
+ },
+ "unseen": {
+  "class": "GRAY",
+  "text": "The public cannot check what is in the unreleased pages.",
+  "source": [
+   {
+    "doc": "SRC-TIME",
+    "page": 1,
+    "passage": "3 million-plus pages"
+   }
+  ],
+  "links": [
+   {
+    "name": "CBS News",
+    "url": "https://www.cbsnews.com/news/judge-orders-doj-unredact-more-epstein-files-or-explain-why-blanche/"
+   }
+  ]
+ },
+ "lang": {
+  "class": "BLUE",
+  "text": "Foreign-language records were not reviewed for the January release.",
+  "source": [
+   {
+    "doc": "SRC-RULING",
+    "page": 1,
+    "passage": "not practicable"
+   }
+  ],
+  "links": [
+   {
+    "name": "The opinion",
+    "url": "https://www.courthousenews.com/wp-content/uploads/2026/08/emmet-sullivan-doj-concedes-violation-Epstein-transparency-act-opinion.pdf"
+   }
+  ]
+ },
+ "ruling": {
+  "class": "ORANGE",
+  "text": "A judge treated key arguments as conceded. DOJ argued she could not sue, says it conceded nothing, and appealed.",
+  "source": [
+   {
+    "doc": "SRC-RULING",
+    "page": 1,
+    "passage": "Early ruling, under appeal"
+   }
+  ],
+  "links": [
+   {
+    "name": "The opinion",
+    "url": "https://www.courthousenews.com/wp-content/uploads/2026/08/emmet-sullivan-doj-concedes-violation-Epstein-transparency-act-opinion.pdf"
+   },
+   {
+    "name": "CBS News",
+    "url": "https://www.cbsnews.com/news/judge-orders-doj-unredact-more-epstein-files-or-explain-why-blanche/"
+   }
+  ]
+ },
+ "bond": {
+  "class": "BLUE",
+  "text": "The court set a bond of $1.00.",
+  "source": [
+   {
+    "doc": "SRC-RULING",
+    "page": 1,
+    "passage": "Bond: $1.00"
+   }
+  ],
+  "links": [
+   {
+    "name": "The opinion",
+    "url": "https://www.courthousenews.com/wp-content/uploads/2026/08/emmet-sullivan-doj-concedes-violation-Epstein-transparency-act-opinion.pdf"
+   }
+  ]
+ },
+ "notice": {
+  "class": "BLUE",
+  "text": "A redaction notice ran in the Federal Register on August 27, 2026.",
+  "source": [
+   {
+    "doc": "SRC-TIME",
+    "page": 1,
+    "passage": "Redaction notice published"
+   }
+  ],
+  "links": [
+   {
+    "name": "Federal Register, 91 FR 55356",
+    "url": "https://www.federalregister.gov/documents/2026/08/27/2026-17533/report-under-public-law-119-38"
+   }
+  ]
+ },
+ "audit": {
+  "class": "GRAY",
+  "text": "The department’s inspector general is auditing the release. We have not found a finished report.",
+  "source": [
+   {
+    "doc": "SRC-TIME",
+    "page": 1,
+    "passage": "Watchdog opens an audit"
+   }
+  ],
+  "links": [
+   {
+    "name": "AP via U.S. News",
+    "url": "https://www.usnews.com/news/politics/articles/2026-04-23/justice-departments-watchdog-is-reviewing-compliance-with-the-law-mandating-epstein-files-release"
+   }
+  ]
+ },
+ "second": {
+  "class": "GREEN",
+  "text": "A second bill passed the House 419 to 4 on December 1, 2026, and the Senate by unanimous consent the next day.",
+  "source": [
+   {
+    "doc": "SRC-TIME",
+    "page": 1,
+    "passage": "Congress passes second bill"
+   }
+  ],
+  "links": [
+   {
+    "name": "Al Jazeera",
+    "url": "https://aljazeera.com/news/2026/12/15/us-house-democrats-lay-out-plan-to-renew-epstein-investigation-next-year"
+   },
+   {
+    "name": "Sen. Reed",
+    "url": "https://www.reed.senate.gov/news/releases/to-crack-through-trump-doj-stonewalling-congress-passes-epstein-transparency-act-ii"
+   }
+  ]
+ },
+ "reason": {
+  "class": "GREEN",
+  "text": "Every redaction needs a written justification in the Federal Register.",
+  "source": [
+   {
+    "doc": "SRC-LAW",
+    "page": 1,
+    "passage": "Give a written reason for"
+   }
+  ],
+  "links": [
+   {
+    "name": "Public Law 119-38",
+    "url": "https://www.congress.gov/119/plaws/publ38/PLAW-119publ38.htm"
+   }
+  ]
+ },
+ "nopause": {
+  "class": "GREEN",
+  "text": "On October 28, 2026 the D.C. Circuit declined to pause the order to review foreign-language records. The appeal itself is undecided.",
+  "source": [
+   {
+    "doc": "SRC-TIME",
+    "page": 1,
+    "passage": "Appeals court: no pause"
+   }
+  ],
+  "links": [
+   {
+    "name": "IBTimes UK",
+    "url": "https://www.ibtimes.co.uk/appeals-court-foreign-language-epstein-files-review-1828722"
+   },
+   {
+    "name": "Yahoo News",
+    "url": "https://www.yahoo.com/news/politics/articles/katie-phang-scores-major-appeals-225655617.html"
+   }
+  ]
+ }
+}
