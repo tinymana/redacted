@@ -75,7 +75,15 @@ async def guard(q: Request, go):
 @app.exception_handler(desk.No)
 async def no(q, e): return JSONResponse({'error': str(e)}, 400)
 @app.get('/api/state')
-def state(q: Request): return {'first': not os.path.exists(KEY), 'in': SESS.get(q.cookies.get('desk', ''), 0) > time.time()}
+def state(q: Request): return {'first': not os.path.exists(KEY), 'in': SESS.get(q.cookies.get('desk', ''), 0) > time.time(), 'desk': summary()}
+def summary():
+    """How the newsroom is doing, in numbers, for the TPN Control Center. No titles, names or page text."""
+    n = lambda q: DB.execute(q).fetchone()[0]
+    try:
+        with LOCK: return {'found': n('SELECT COUNT(*) FROM found'), 'got': n("SELECT COUNT(*) FROM found WHERE status='got'"), 'refused': n("SELECT COUNT(*) FROM found WHERE status='refused' OR note IS NOT NULL"), 'records': n('SELECT COUNT(*) FROM docs'), 'locked': n("SELECT COUNT(*) FROM docs WHERE status='quarantine'"), 'waiting': n("SELECT COUNT(*) FROM docs WHERE status='queued'"), 'pages': n('SELECT COUNT(*) FROM pages'), 'read': n('SELECT COUNT(*) FROM docs WHERE ai_read IS NOT NULL'), 'notes': n('SELECT COUNT(*) FROM notes'),
+            'written': n('SELECT COUNT(*) FROM stories'), 'aired': n("SELECT COUNT(*) FROM stories WHERE status='approved'"), 'aired_today': autopilot.today(DB, 'aired'), 'spent_today': round(research.spent(DB), 3), 'limit': research.LIMIT(), 'key': bool(os.environ.get('ANTHROPIC_API_KEY')), 'voices': 'local' if autopilot.local_voices() else 'elevenlabs' if os.environ.get('ELEVENLABS_API_KEY') else '',
+            'collector': collect.STATE['doing'][:160], 'places': {k: [v['ok'], v['note'][:120]] for k, v in collect.STATE['places'].items()}, 'desk': (autopilot.STATE['doing'] or research.STATE['doing'])[:200], 'error': (research.STATE['error'] or REC['error'])[:200], 'website': SENT['error'][:200] or SENT['at']}
+    except Exception as e: return {'error': str(e)[:200]}
 @app.post('/api/login')
 def login(b: dict, r: Response):
     p = b.get('password', ''); t = time.time(); FAILS[:] = [x for x in FAILS if x > t - 300]
